@@ -1,0 +1,94 @@
+# LiDAR-only G-VOM-style maps (gvom_tartan.launch.py).
+# Height map cells: green traversable, amber soft obstacle (sparse, e.g. vegetation),
+# red hard obstacle (dense or too steep), purple negative obstacle (unseen drop).
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Enabled: true
+    Name: Grid
+    Cell Size: 10
+    Plane Cell Count: 20
+    Reference Frame: <Fixed Frame>
+    Value: true
+  - Alpha: 1
+    Class: rviz_default_plugins/PointCloud2
+    Color Transformer: RGB8
+    Enabled: true
+    Name: G-VOM height map (colour = state)
+    Position Transformer: XYZ
+    Size (m): 0.4
+    Style: Boxes
+    Topic:
+      Depth: 1
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /gvom/height_map
+    Use Fixed Frame: true
+    Value: true
+  - Alpha: 0.6
+    Class: rviz_default_plugins/Map
+    Color Scheme: costmap
+    Draw Behind: false
+    Enabled: false
+    Name: G-VOM traversability grid (optional)
+    Topic:
+      Depth: 1
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /gvom/traversability
+    Value: false
+  - Alpha: 1
+    Class: rviz_default_plugins/PointCloud2
+    Color: 255; 255; 255
+    Color Transformer: FlatColor
+    Enabled: true
+    Name: LiDAR scan
+    Position Transformer: XYZ
+    Size (Pixels): 2
+    Style: Points
+    Topic:
+      Depth: 5
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Value: /velodyne_1/velodyne_points
+    Use Fixed Frame: true
+    Value: true
+  - Class: rviz_default_plugins/TF
+    Enabled: true
+    Name: TF
+    Show Names: false
+    Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: sensor_init
+    Frame Rate: 30
+  Name: root
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 60
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Name: Current View
+      Pitch: 0.9
+      Target Frame: vehicle
+      Value: Orbit (rviz)
+      Yaw: 3.14
+Window Geometry:
+  Height: 900
+  Width: 1400

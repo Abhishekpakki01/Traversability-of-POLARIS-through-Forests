@@ -1,0 +1,36 @@
+# LiDAR-only G-VOM-style mapper on the TartanDrive 2.0 meadow recording.
+# Mapping values are the G-VOM authors' launch-file defaults (github.com/unmannedlab/G-VOM):
+# 0.4 m voxels, 256 x 256 x 64 map, 4-scan buffer, 0.5 m obstacle step, 2 m robot height,
+# 0.3 rad slope limit, density threshold 50 %. TartanDrive-specific values are marked.
+gvom:
+  ros__parameters:
+    use_sim_time: true
+    cloud_topic: /velodyne_1/velodyne_points
+    odom_frame: sensor_init
+    device: auto            # GPU if PyTorch can run on it, otherwise CPU
+    threads: 4              # CPU threads; more is slower on the thesis laptop
+    map_rate: 10.0
+    publish_voxels: false
+    save_dir: ''
+    xy_resolution: 0.4
+    z_resolution: 0.4
+    xy_size: 256
+    z_size: 64
+    buffer_size: 4
+    min_distance: 1.0
+    max_range: 0.0          # 0 = whole map
+    positive_obstacle_threshold: 0.5
+    negative_obstacle_threshold: 0.5
+    density_threshold: 0.5
+    slope_obstacle_threshold: 0.3
+    robot_height: 2.0
+    robot_radius: 4.0
+    min_obstacle_hits: 10
+    negative_search_cells: 15
+    ray_step_fraction: 0.5
+    ray_chunk_points: 4096
+    # TartanDrive: LiDAR origin about 1.8-2.0 m above the mapped ground (offline run, 5-95 %).
+    ground_to_lidar_height: 1.9
+    # TartanDrive: returns from the recording vehicle's own body (same box as the camera pipeline),
+    # in the LiDAR frame, which is the vehicle frame in this recording.
+    crop_box: [-1.8, -1.6, -1.0, 0.4, 1.4, 0.4]

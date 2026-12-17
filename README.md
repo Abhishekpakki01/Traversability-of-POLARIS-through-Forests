@@ -37,6 +37,9 @@ voxels LiDAR rays pass through are vegetation) compared with LiDAR + camera, and
 combination. Tools: `tools/compare_traversability.py` and `tools/traversability_sensitivity.py`;
 results and commands in
 [LiDAR only vs LiDAR + camera traversability](src/semantic_mapping/docs/LIDAR_VS_CAMERA_TRAVERSABILITY.md).
+The LiDAR-only method in the style of G-VOM also runs as a ROS 2 node (`gvom_node.py`,
+`ros2 launch semantic_mapping gvom_tartan.launch.py`): see
+[G-VOM-style mapping in ROS 2](src/semantic_mapping/docs/GVOM_ROS2.md).
 
 The terrain, LiDAR-only class and water layers below are from the earlier scope and are now
 secondary.
