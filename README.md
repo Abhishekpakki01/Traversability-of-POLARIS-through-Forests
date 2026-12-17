@@ -32,6 +32,12 @@ the same class. The voxels only the LiDAR-point method classifies are mostly ins
 where the camera cannot see them. This measures coverage and consistency, not accuracy:
 TartanDrive has no labelled 3D ground truth.
 
+From 17 December the question is LiDAR-only traversability (with G-VOM-style soft obstacles:
+voxels LiDAR rays pass through are vegetation) compared with LiDAR + camera, and their
+combination. Tools: `tools/compare_traversability.py` and `tools/traversability_sensitivity.py`;
+results and commands in
+[LiDAR only vs LiDAR + camera traversability](src/semantic_mapping/docs/LIDAR_VS_CAMERA_TRAVERSABILITY.md).
+
 The terrain, LiDAR-only class and water layers below are from the earlier scope and are now
 secondary.
 

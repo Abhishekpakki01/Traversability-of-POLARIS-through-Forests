@@ -1,0 +1,261 @@
+{
+  "run": "/home/abhishek/Traversability-of-POLARIS-through-Forests/artifacts/offline_camera_cone_2026_11_16",
+  "config": "/home/abhishek/Traversability-of-POLARIS-through-Forests/src/semantic_mapping/config/traversability_v2.yaml",
+  "config_sha256": "04f866216d1d0401573a388c920ebb7935214bda6e646aa1fbd5a3d243421a96",
+  "vehicle_parameters_verified": false,
+  "footprint_radius_m": 0.6,
+  "cell_m": 0.2,
+  "ground_method": "cloth",
+  "voxels": 182996,
+  "observed_columns": 85271,
+  "driven_path_poses": 318,
+  "camera_labels": "run",
+  "lidar_soft_obstacles": "computed",
+  "confirmed_camera_labels": 30244,
+  "lidar_permeable_voxels": 57570,
+  "versions": {
+    "lidar_geometry": {
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16330288140164886,
+        "caution": 0.5909512026363007,
+        "non_traversable": 0.2449484584442542
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.14150943396226415,
+        "caution": 0.6886792452830188,
+        "non_traversable": 0.14150943396226415
+      },
+      "relaxed_columns": 0,
+      "rigid_columns": 0,
+      "hazard_columns": 0
+    },
+    "lidar_soft": {
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16330288140164886,
+        "caution": 0.6624995602256336,
+        "non_traversable": 0.17340010085492136
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.14150943396226415,
+        "caution": 0.8144654088050315,
+        "non_traversable": 0.015723270440251572
+      },
+      "relaxed_columns": 6764,
+      "rigid_columns": 0,
+      "hazard_columns": 0
+    },
+    "lidar_camera": {
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16133269224003471,
+        "caution": 0.6011187859882023,
+        "non_traversable": 0.23675106425396678
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.7421383647798742,
+        "non_traversable": 0.1320754716981132
+      },
+      "relaxed_columns": 906,
+      "rigid_columns": 29,
+      "hazard_columns": 264
+    },
+    "lidar_camera_soft": {
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16133269224003471,
+        "caution": 0.6661467556379074,
+        "non_traversable": 0.17172309460426172
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "relaxed_columns": 7008,
+      "rigid_columns": 29,
+      "hazard_columns": 264
+    }
+  },
+  "changes": {
+    "lidar_geometry->lidar_soft": {
+      "cells": 85271,
+      "changed": 6101,
+      "changed_fraction": 0.07154835758933284,
+      "more_permissive": 6101,
+      "stricter": 0,
+      "transitions": {
+        "traversable": {
+          "traversable": 13925,
+          "caution": 0,
+          "non_traversable": 0
+        },
+        "caution": {
+          "traversable": 0,
+          "caution": 50391,
+          "non_traversable": 0
+        },
+        "non_traversable": {
+          "traversable": 0,
+          "caution": 6101,
+          "non_traversable": 14786
+        }
+      }
+    },
+    "lidar_geometry->lidar_camera": {
+      "cells": 85271,
+      "changed": 869,
+      "changed_fraction": 0.010191037984777943,
+      "more_permissive": 700,
+      "stricter": 169,
+      "transitions": {
+        "traversable": {
+          "traversable": 13757,
+          "caution": 168,
+          "non_traversable": 0
+        },
+        "caution": {
+          "traversable": 0,
+          "caution": 50390,
+          "non_traversable": 1
+        },
+        "non_traversable": {
+          "traversable": 0,
+          "caution": 700,
+          "non_traversable": 20187
+        }
+      }
+    },
+    "lidar_soft->lidar_camera": {
+      "cells": 85271,
+      "changed": 5816,
+      "changed_fraction": 0.06820607240445169,
+      "more_permissive": 123,
+      "stricter": 5693,
+      "transitions": {
+        "traversable": {
+          "traversable": 13757,
+          "caution": 168,
+          "non_traversable": 0
+        },
+        "caution": {
+          "traversable": 0,
+          "caution": 50967,
+          "non_traversable": 5525
+        },
+        "non_traversable": {
+          "traversable": 0,
+          "caution": 123,
+          "non_traversable": 14663
+        }
+      }
+    },
+    "lidar_soft->lidar_camera_soft": {
+      "cells": 85271,
+      "changed": 357,
+      "changed_fraction": 0.004186651968430064,
+      "more_permissive": 166,
+      "stricter": 191,
+      "transitions": {
+        "traversable": {
+          "traversable": 13757,
+          "caution": 168,
+          "non_traversable": 0
+        },
+        "caution": {
+          "traversable": 0,
+          "caution": 56469,
+          "non_traversable": 23
+        },
+        "non_traversable": {
+          "traversable": 0,
+          "caution": 166,
+          "non_traversable": 14620
+        }
+      }
+    }
+  },
+  "camera_class_vs_lidar_class_above_ground": {
+    "unknown": {
+      "voxels": 89117,
+      "lidar_class_share": {
+        "unknown": 0.4028973147659818,
+        "ground": 0.0,
+        "low_vegetation": 0.35724945857692697,
+        "tall_vegetation": 0.1733788166118698,
+        "trunk_like": 0.009706341102146616,
+        "solid_obstacle": 0.05676806894307483
+      }
+    },
+    "ground": {
+      "voxels": 1366,
+      "lidar_class_share": {
+        "unknown": 0.11420204978038068,
+        "ground": 0.0,
+        "low_vegetation": 0.8748169838945827,
+        "tall_vegetation": 0.0,
+        "trunk_like": 0.0007320644216691069,
+        "solid_obstacle": 0.010248901903367497
+      }
+    },
+    "vegetation": {
+      "voxels": 12800,
+      "lidar_class_share": {
+        "unknown": 0.23328125,
+        "ground": 0.0,
+        "low_vegetation": 0.365625,
+        "tall_vegetation": 0.339296875,
+        "trunk_like": 0.004140625,
+        "solid_obstacle": 0.05765625
+      }
+    },
+    "trunk": {
+      "voxels": 7,
+      "lidar_class_share": {
+        "unknown": 0.2857142857142857,
+        "ground": 0.0,
+        "low_vegetation": 0.0,
+        "tall_vegetation": 0.7142857142857143,
+        "trunk_like": 0.0,
+        "solid_obstacle": 0.0
+      }
+    },
+    "water": {
+      "voxels": 41,
+      "lidar_class_share": {
+        "unknown": 0.07317073170731707,
+        "ground": 0.0,
+        "low_vegetation": 0.926829268292683,
+        "tall_vegetation": 0.0,
+        "trunk_like": 0.0,
+        "solid_obstacle": 0.0
+      }
+    },
+    "obstacle": {
+      "voxels": 29,
+      "lidar_class_share": {
+        "unknown": 0.10344827586206896,
+        "ground": 0.0,
+        "low_vegetation": 0.5862068965517241,
+        "tall_vegetation": 0.13793103448275862,
+        "trunk_like": 0.034482758620689655,
+        "solid_obstacle": 0.13793103448275862
+      }
+    }
+  },
+  "note": "Comparison between maps and with the driven path (false alarms), not accuracy: TartanDrive has no labelled 3D data. Soft obstacles follow the G-VOM idea (LiDAR rays passing through vegetation) with a-priori thresholds."
+}

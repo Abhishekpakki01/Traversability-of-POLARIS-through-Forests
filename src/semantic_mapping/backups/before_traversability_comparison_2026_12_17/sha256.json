@@ -1,0 +1,9 @@
+{
+  "src/semantic_mapping/semantic_mapping/terrain_analysis.py": "8e27d63b59811163190381c67730f25733f9d4aecba1682b6445c8cde4b93eec",
+  "src/semantic_mapping/semantic_mapping/lidar_features.py": "49194341fa4d892f821848622f4b1d1c744af03eb966bbe4c79730181221064d",
+  "src/semantic_mapping/tools/calibration_sensitivity.py": "2bd47aff30532372329d223ba7497540331613d4b377cfeab0e2fa0f755353dd",
+  "src/semantic_mapping/tools/analyze_terrain.py": "0ddb2039770de27c85dd4902b66765dc87f2242e24f03855acd6b1ce3886a9d9",
+  "src/semantic_mapping/config/traversability_v2.yaml": "04f866216d1d0401573a388c920ebb7935214bda6e646aa1fbd5a3d243421a96",
+  "src/semantic_mapping/README.md": "39f459fdcfaf7297e5751a61e92352b1c8bc2323aebe2d99a69eea7257b71fbb",
+  "README.md": "a1ae9858b5a6aeb764ee7c0f708742be490f9811c6a0680fe6ccf427e0bebb3a"
+}

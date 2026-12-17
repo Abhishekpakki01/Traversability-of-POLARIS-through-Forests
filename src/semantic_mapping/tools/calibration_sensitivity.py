@@ -13,6 +13,7 @@ For each change it reports, against "dataset":
   - voxels whose final class differs (changed, lost or newly classified);
   - share of the voxels the camera sees that are classified.
 The "dataset" replay must reproduce the saved run's final classes; this is checked and reported.
+The final classes of every variant are saved in variant_labels.npz (same voxels as the run).
 TartanDrive has no labelled 3D data, so this measures sensitivity, not accuracy.
 """
 import argparse
@@ -196,6 +197,9 @@ def main():
         report['variants'].append(entry)
     args.output.mkdir(parents=True)
     (args.output/'report.json').write_text(json.dumps(report, indent=2)+'\n')
+    # Final classes of every variant for the same voxels, e.g. for traversability_sensitivity.py.
+    np.savez_compressed(args.output/'variant_labels.npz', centres=centres,
+                        names=np.array([row[0] for row in rows]), labels=np.stack(final).astype(np.uint8))
     lines = ['| Change | Pixel shift median / p95 | Different class (both classified) | Classified voxels | In view classified |',
              '|---|---|---|---|---|']
     for entry in report['variants']:

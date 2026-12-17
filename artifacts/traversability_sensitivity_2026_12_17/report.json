@@ -1,0 +1,511 @@
+{
+  "run": "/home/abhishek/Traversability-of-POLARIS-through-Forests/artifacts/offline_camera_cone_2026_11_16",
+  "variants_file": "/home/abhishek/Traversability-of-POLARIS-through-Forests/artifacts/calibration_sensitivity_2026_12_17/variant_labels.npz",
+  "config": "/home/abhishek/Traversability-of-POLARIS-through-Forests/src/semantic_mapping/config/traversability_v2.yaml",
+  "config_sha256": "04f866216d1d0401573a388c920ebb7935214bda6e646aa1fbd5a3d243421a96",
+  "vehicle_parameters_verified": false,
+  "lidar_soft_obstacles": "/home/abhishek/Traversability-of-POLARIS-through-Forests/artifacts/traversability_comparison_2026_12_17/lidar_soft.npz",
+  "observed_columns": 85271,
+  "driven_path_poses": 318,
+  "note": "Only the camera classes differ between the maps; the LiDAR geometry is the same. Sensitivity, not accuracy (TartanDrive has no labelled 3D data).",
+  "variants": [
+    {
+      "name": "dataset",
+      "changed": "none",
+      "classified_voxels": 30242,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16133269224003471,
+        "caution": 0.6661467556379074,
+        "non_traversable": 0.17172309460426172
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 29,
+      "hazard_columns": 264,
+      "relaxed_columns": 7008
+    },
+    {
+      "name": "tilt +0.5 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 30490,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16137960150578742,
+        "caution": 0.66619366490366,
+        "non_traversable": 0.17162927607275627
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 28,
+      "hazard_columns": 256,
+      "relaxed_columns": 7019,
+      "cells_changed_fraction": 0.0008443667835489204,
+      "cells_more_permissive": 42,
+      "cells_stricter": 30,
+      "became_non_traversable": 17,
+      "stopped_being_non_traversable": 25,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "tilt +1 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 30633,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16136787418934925,
+        "caution": 0.6660529371064019,
+        "non_traversable": 0.1717817311864526
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 22,
+      "hazard_columns": 260,
+      "relaxed_columns": 7008,
+      "cells_changed_fraction": 0.0012430955424470218,
+      "cells_more_permissive": 52,
+      "cells_stricter": 54,
+      "became_non_traversable": 32,
+      "stopped_being_non_traversable": 27,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "tilt +2 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 30957,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.1611685098099002,
+        "caution": 0.666252301485851,
+        "non_traversable": 0.1717817311864526
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 26,
+      "hazard_columns": 289,
+      "relaxed_columns": 7015,
+      "cells_changed_fraction": 0.0017239155164123793,
+      "cells_more_permissive": 64,
+      "cells_stricter": 83,
+      "became_non_traversable": 45,
+      "stopped_being_non_traversable": 40,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "tilt -1 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 29704,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16139132882222562,
+        "caution": 0.6660529371064019,
+        "non_traversable": 0.17175827655357626
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 29,
+      "hazard_columns": 242,
+      "relaxed_columns": 7008,
+      "cells_changed_fraction": 0.0012430955424470218,
+      "cells_more_permissive": 54,
+      "cells_stricter": 52,
+      "became_non_traversable": 37,
+      "stopped_being_non_traversable": 34,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "pan +1 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 30305,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16129751029072018,
+        "caution": 0.6662874834351655,
+        "non_traversable": 0.1716175487563181
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 26,
+      "hazard_columns": 264,
+      "relaxed_columns": 7019,
+      "cells_changed_fraction": 0.0013134594410760985,
+      "cells_more_permissive": 59,
+      "cells_stricter": 53,
+      "became_non_traversable": 33,
+      "stopped_being_non_traversable": 42,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "pan +2 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 30228,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.1614030561386638,
+        "caution": 0.6659239366255819,
+        "non_traversable": 0.17187554971795804
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 26,
+      "hazard_columns": 263,
+      "relaxed_columns": 6994,
+      "cells_changed_fraction": 0.001372096023266996,
+      "cells_more_permissive": 55,
+      "cells_stricter": 62,
+      "became_non_traversable": 42,
+      "stopped_being_non_traversable": 29,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "roll +2 deg",
+      "changed": "extrinsic rotation",
+      "classified_voxels": 29993,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16134441955647288,
+        "caution": 0.6660529371064019,
+        "non_traversable": 0.17180518581932896
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 27,
+      "hazard_columns": 275,
+      "relaxed_columns": 7009,
+      "cells_changed_fraction": 0.0014072779725815342,
+      "cells_more_permissive": 57,
+      "cells_stricter": 63,
+      "became_non_traversable": 40,
+      "stopped_being_non_traversable": 33,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "right 5 cm",
+      "changed": "extrinsic translation",
+      "classified_voxels": 30016,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16132096492359654,
+        "caution": 0.6660763917392784,
+        "non_traversable": 0.17180518581932896
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 27,
+      "hazard_columns": 258,
+      "relaxed_columns": 7001,
+      "cells_changed_fraction": 0.0008678214164252794,
+      "cells_more_permissive": 33,
+      "cells_stricter": 41,
+      "became_non_traversable": 29,
+      "stopped_being_non_traversable": 22,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "right 10 cm",
+      "changed": "extrinsic translation",
+      "classified_voxels": 30102,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16141478345510196,
+        "caution": 0.6660881190557165,
+        "non_traversable": 0.17169963997138535
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 24,
+      "hazard_columns": 255,
+      "relaxed_columns": 7012,
+      "cells_changed_fraction": 0.0009264579986161766,
+      "cells_more_permissive": 44,
+      "cells_stricter": 35,
+      "became_non_traversable": 22,
+      "stopped_being_non_traversable": 24,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "down 10 cm",
+      "changed": "extrinsic translation",
+      "classified_voxels": 29097,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16137960150578742,
+        "caution": 0.6660294824735256,
+        "non_traversable": 0.1717934585028908
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 30,
+      "hazard_columns": 244,
+      "relaxed_columns": 7005,
+      "cells_changed_fraction": 0.0011023677451888684,
+      "cells_more_permissive": 46,
+      "cells_stricter": 48,
+      "became_non_traversable": 23,
+      "stopped_being_non_traversable": 17,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "forward 10 cm",
+      "changed": "extrinsic translation",
+      "classified_voxels": 29585,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.1614616927208547,
+        "caution": 0.6658418454105147,
+        "non_traversable": 0.1718990043508344
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 26,
+      "hazard_columns": 243,
+      "relaxed_columns": 6989,
+      "cells_changed_fraction": 0.001196186276694304,
+      "cells_more_permissive": 49,
+      "cells_stricter": 53,
+      "became_non_traversable": 36,
+      "stopped_being_non_traversable": 21,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "focal x0.98",
+      "changed": "intrinsic",
+      "classified_voxels": 31229,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16132096492359654,
+        "caution": 0.6662640288022892,
+        "non_traversable": 0.1716175487563181
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 29,
+      "hazard_columns": 262,
+      "relaxed_columns": 7027,
+      "cells_changed_fraction": 0.0012900048081997397,
+      "cells_more_permissive": 59,
+      "cells_stricter": 51,
+      "became_non_traversable": 29,
+      "stopped_being_non_traversable": 38,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "focal x0.95",
+      "changed": "intrinsic",
+      "classified_voxels": 32809,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16129751029072018,
+        "caution": 0.6664399385488619,
+        "non_traversable": 0.17146509364262175
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 32,
+      "hazard_columns": 276,
+      "relaxed_columns": 7044,
+      "cells_changed_fraction": 0.0016300969849069437,
+      "cells_more_permissive": 79,
+      "cells_stricter": 60,
+      "became_non_traversable": 31,
+      "stopped_being_non_traversable": 53,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "focal x1.05",
+      "changed": "intrinsic",
+      "classified_voxels": 27668,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16149687467016924,
+        "caution": 0.6654431166516166,
+        "non_traversable": 0.17226255116041797
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 41,
+      "hazard_columns": 239,
+      "relaxed_columns": 6964,
+      "cells_changed_fraction": 0.0015714604027160465,
+      "cells_more_permissive": 51,
+      "cells_stricter": 83,
+      "became_non_traversable": 61,
+      "stopped_being_non_traversable": 15,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "cx +10 px",
+      "changed": "intrinsic",
+      "classified_voxels": 30278,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16139132882222562,
+        "caution": 0.6662053922200982,
+        "non_traversable": 0.1716058214398799
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 33,
+      "hazard_columns": 262,
+      "relaxed_columns": 7020,
+      "cells_changed_fraction": 0.001090640428750689,
+      "cells_more_permissive": 54,
+      "cells_stricter": 39,
+      "became_non_traversable": 25,
+      "stopped_being_non_traversable": 35,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "raw K instead of rectified P",
+      "changed": "intrinsic",
+      "classified_voxels": 32580,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16125060102496747,
+        "caution": 0.6664633931817382,
+        "non_traversable": 0.17148854827549811
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09748427672955975,
+        "caution": 0.8427672955974843,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 32,
+      "hazard_columns": 280,
+      "relaxed_columns": 7044,
+      "cells_changed_fraction": 0.0017004608835360204,
+      "cells_more_permissive": 79,
+      "cells_stricter": 66,
+      "became_non_traversable": 32,
+      "stopped_being_non_traversable": 52,
+      "driven_path_poses_changed": 0
+    },
+    {
+      "name": "published mounting (extrinsics.yaml)",
+      "changed": "extrinsic, other source",
+      "classified_voxels": 30649,
+      "state_share_of_observed": {
+        "unobserved": 0.0,
+        "unknown": 0.0007974575177962027,
+        "traversable": 0.16139132882222562,
+        "caution": 0.6661467556379074,
+        "non_traversable": 0.1716644580220708
+      },
+      "driven_path_worst_state": {
+        "unobserved": 0.02830188679245283,
+        "unknown": 0.0,
+        "traversable": 0.09433962264150944,
+        "caution": 0.8459119496855346,
+        "non_traversable": 0.031446540880503145
+      },
+      "rigid_columns": 18,
+      "hazard_columns": 254,
+      "relaxed_columns": 7019,
+      "cells_changed_fraction": 0.0015245511369633288,
+      "cells_more_permissive": 70,
+      "cells_stricter": 60,
+      "became_non_traversable": 35,
+      "stopped_being_non_traversable": 40,
+      "driven_path_poses_changed": 1
+    }
+  ]
+}
