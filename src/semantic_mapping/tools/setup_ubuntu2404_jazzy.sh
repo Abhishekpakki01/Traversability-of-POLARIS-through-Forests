@@ -44,11 +44,25 @@ while [ $# -gt 0 ]; do
 done
 step() { printf '\n=== %s\n' "$*"; }
 
-# apt-get install, but first simulate it and stop if it would upgrade or remove an installed
+# apt-get install of the packages that are missing, but first simulate it and stop if it would upgrade or remove an installed
 # package. In the simulation, "Inst pkg [old] (new ...)" is an upgrade, "Inst pkg (new ...)" a new
 # package and "Remv pkg" a removal.
 safe_install() {
-  local sim changes
+  local sim changes pkg missing=()
+  # Only packages that are not installed yet: "apt-get install" given an installed package
+  # upgrades it (and what it depends on) to the newest version.
+  for pkg in "$@"; do
+    if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
+      continue
+    fi
+    missing+=("$pkg")
+  done
+  if [ ${#missing[@]} -eq 0 ]; then
+    echo "All $# packages already installed; nothing to install."
+    return 0
+  fi
+  echo "Not installed yet (${#missing[@]} of $#): ${missing[*]}"
+  set -- "${missing[@]}"
   sim=$(apt-get install -s -y --no-install-recommends "$@")
   changes=$(printf '%s\n' "$sim" | awk '/^Inst / && $3 ~ /^\[/ {v=$4; gsub(/[()]/, "", v); print "upgrade " $2 " " $3 " -> " v} /^Remv / {print "remove  " $2}')
   if [ -n "$changes" ]; then
