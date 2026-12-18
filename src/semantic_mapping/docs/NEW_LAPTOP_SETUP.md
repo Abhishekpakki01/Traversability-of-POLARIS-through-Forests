@@ -2,7 +2,7 @@
 
 These steps set up a new computer so it can run the G-VOM node, the camera node and the
 tests. They assume Windows with WSL2 and Ubuntu 22.04, as on the first laptop. On a
-native Ubuntu 22.04 install, skip step 1 and install the NVIDIA Linux driver instead.
+native Ubuntu 22.04 install, skip step 1 and do step 1b (the NVIDIA Linux driver) instead.
 
 The code and small files come from GitHub. The model weights and the TartanDrive bag
 do not, because they are too large or not ours to publish. Steps 5 and 6 cover them.
@@ -19,6 +19,36 @@ do not, because they are too large or not ours to publish. Steps 5 and 6 cover t
    ```
    and run `wsl --shutdown` once.
 4. In Ubuntu, `nvidia-smi` should print the GPU name.
+
+## 1b. Native Ubuntu instead: Ubuntu version and NVIDIA driver
+
+ROS 2 Humble needs **Ubuntu 22.04**. Check the version first:
+
+```bash
+lsb_release -ds                 # should say Ubuntu 22.04.x LTS
+lspci | grep -i nvidia          # is there an NVIDIA GPU?
+nvidia-smi                      # works only if a driver is already installed
+```
+
+On Ubuntu 24.04 the ROS 2 release is Jazzy, not Humble. The code was only tested on
+Humble, so Jazzy would need extra testing.
+
+Install the driver that Ubuntu recommends:
+
+```bash
+sudo apt update
+ubuntu-drivers devices          # lists the GPU and marks one driver "recommended"
+sudo ubuntu-drivers install     # installs the recommended driver
+sudo reboot
+nvidia-smi                      # GPU name and driver version; need 570 or newer for step 3
+```
+
+If the recommended driver is older than 570, install a newer one by name, for example
+`sudo apt install nvidia-driver-570`, and reboot. If Secure Boot is on, the installer asks
+for a password. After the reboot a blue "MOK management" screen appears: choose
+*Enroll MOK*, then *Continue*, enter that password and reboot. If this step is skipped,
+the driver does not load and `nvidia-smi` fails. The CUDA Toolkit is not needed, because
+PyTorch brings its own CUDA.
 
 ## 2. ROS 2 Humble
 
