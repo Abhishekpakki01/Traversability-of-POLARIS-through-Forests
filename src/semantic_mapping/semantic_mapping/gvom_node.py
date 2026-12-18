@@ -25,8 +25,7 @@ import time
 
 import numpy as np
 import rclpy
-from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
-from rclpy.executors import MultiThreadedExecutor
+from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from rclpy.time import Time
@@ -34,10 +33,11 @@ from rclpy.duration import Duration
 from nav_msgs.msg import OccupancyGrid
 from sensor_msgs.msg import PointCloud2, PointField
 from sensor_msgs_py.point_cloud2 import create_cloud, read_points
-from tf2_ros import Buffer, TransformException, TransformListener
+from tf2_ros import Buffer, TransformException
 import torch
 
 from semantic_mapping.gvom import STATES, Gvom, GvomSettings
+from semantic_mapping.tf_thread import TfThread
 
 
 # Colours of STATES: unobserved grey, traversable green, soft amber, hard red, negative purple.
@@ -82,17 +82,17 @@ class GvomNode(Node):
         self.get_logger().info(f'G-VOM on {self.mapper.device}, {self.settings}')
 
         self.tf_buffer = Buffer()
-        # TF callbacks run on other executor threads, so poses keep arriving while a scan is processed.
-        self.tf_listener = TransformListener(self.tf_buffer, self)
-        work = MutuallyExclusiveCallbackGroup()   # scans and map updates never overlap
+        # TF has its own thread, so poses keep arriving while a scan waits or is processed. Scans and
+        # map updates share the main thread and never overlap.
+        self.tf = TfThread(self.tf_buffer, 'gvom_tf')
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST)
-        self.create_subscription(PointCloud2, self.cloud_topic, self.on_cloud, qos, callback_group=work)
+        self.create_subscription(PointCloud2, self.cloud_topic, self.on_cloud, qos)
         names = ('traversability', 'hard_obstacles', 'soft_obstacles', 'negative_obstacles',
                  'ground_certainty', 'slope', 'roughness')
         self.grids = {n: self.create_publisher(OccupancyGrid, f'~/{n}', 1) for n in names}
         self.height_pub = self.create_publisher(PointCloud2, '~/height_map', 1)
         self.voxel_pub = self.create_publisher(PointCloud2, '~/voxels', 1)
-        self.create_timer(1./rate, self.on_timer, callback_group=work)
+        self.create_timer(1./rate, self.on_timer)
 
         self.save_dir = Path(os.path.expanduser(save_dir)) if save_dir else None
         if self.save_dir:
@@ -117,7 +117,10 @@ class GvomNode(Node):
         except TransformException as error:
             self.counts['no_pose'] += 1
             self.get_logger().warn(f'No pose for scan: {error}', throttle_duration_sec=5.)
+            self.log(kind='no_pose', t=received, stamp_ns=cloud.header.stamp.sec*10**9+cloud.header.stamp.nanosec,
+                     wait_ms=1000*(time.perf_counter()-received))
             return
+        posed = time.perf_counter()
         raw = read_points(cloud, field_names=('x', 'y', 'z'), skip_nans=True)
         points = np.column_stack([raw['x'], raw['y'], raw['z']]).astype(np.float64)
         if self.crop is not None:
@@ -130,7 +133,10 @@ class GvomNode(Node):
         done = time.perf_counter()
         self.counts['scans'] += 1
         self.pending, self.last_stamp = True, cloud.header.stamp
-        self.log(kind='scan', stamp_ns=cloud.header.stamp.sec*10**9+cloud.header.stamp.nanosec,
+        # t: when the callback started (seconds, perf_counter); wait_ms: waiting for the pose in TF;
+        # read_ms: message to point array; total_ms = wait_ms + read_ms + process_ms.
+        self.log(kind='scan', t=received, wait_ms=1000*(posed-received), read_ms=1000*(start-posed),
+                 stamp_ns=cloud.header.stamp.sec*10**9+cloud.header.stamp.nanosec,
                  process_ms=1000*(done-start), total_ms=1000*(done-received), **info)
 
     def grid(self, name, values, maps, stamp):
@@ -177,8 +183,9 @@ class GvomNode(Node):
                                 roughness=maps.roughness.astype(np.float32),
                                 obstacle_density=maps.obstacle_density.astype(np.float32),
                                 observed=maps.observed, hard=maps.hard, soft=maps.soft, negative=maps.negative)
-        self.log(kind='map', stamp_ns=stamp_ns, combine_ms=1000*(combined-start),
-                 publish_ms=1000*(published-combined), scans_so_far=self.counts['scans'],
+        saved = time.perf_counter()
+        self.log(kind='map', t=start, stamp_ns=stamp_ns, combine_ms=1000*(combined-start),
+                 publish_ms=1000*(published-combined), save_ms=1000*(saved-published), scans_so_far=self.counts['scans'],
                  no_pose_so_far=self.counts['no_pose'])
 
     def publish_height(self, maps, stamp):
@@ -205,20 +212,22 @@ class GvomNode(Node):
         return create_cloud(header, point_fields, np.column_stack(cols).astype(np.float32))
 
     def destroy_node(self):
+        # Save first: a second Ctrl+C from ros2 launch can interrupt the rest.
         if self.save_dir:
             (self.save_dir/'counts.json').write_text(json.dumps(self.counts, indent=2)+'\n')
             self.timing.close()
+        self.tf.close()
         super().destroy_node()
 
 
 def main(args=None):
     rclpy.init(args=args)
     node = GvomNode()
-    executor = MultiThreadedExecutor(num_threads=3)
+    executor = SingleThreadedExecutor()   # TF has its own thread (see tf_thread.py)
     executor.add_node(node)
     try:
         executor.spin()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         try:

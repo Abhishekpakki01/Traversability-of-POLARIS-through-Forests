@@ -1,0 +1,15 @@
+{
+  "run": "/home/thesis/thesis_runs/cone_threadfix_2026_12_18/cuda_2/cone",
+  "node_device": "cuda",
+  "direct_device": "cuda",
+  "images": 79,
+  "maps_with_identical_labels_and_observations": 79,
+  "voxels_compared": 1111844,
+  "different_labels": 0,
+  "different_observations": 0,
+  "largest_confidence_difference": 0.0,
+  "direct_model_ms": {
+    "median": 41.366525999819714,
+    "p95": 44.79391825025232
+  }
+}

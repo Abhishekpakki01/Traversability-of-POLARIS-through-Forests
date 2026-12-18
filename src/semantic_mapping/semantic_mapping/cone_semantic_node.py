@@ -32,7 +32,9 @@ OHM map used), settings.json, counts.json.
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
+import signal
 import struct
 import time
 
@@ -41,9 +43,8 @@ import cv2
 from cv_bridge import CvBridge
 import numpy as np
 import rclpy
-from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
 from rclpy.clock import Clock, ClockType
-from rclpy.executors import MultiThreadedExecutor
+from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from rclpy.serialization import deserialize_message
@@ -51,7 +52,7 @@ from rclpy.time import Time
 from sensor_msgs.msg import CameraInfo, Image, PointCloud2, PointField
 from sensor_msgs_py.point_cloud2 import create_cloud
 from std_msgs.msg import Header, String
-from tf2_ros import Buffer, TransformException, TransformListener
+from tf2_ros import Buffer, TransformException
 import torch
 from visualization_msgs.msg import Marker
 
@@ -60,6 +61,7 @@ from semantic_mapping.goose_inference import AspectPredictor, aspect_size, polyg
 from semantic_mapping.gvom import pick_device
 from semantic_mapping.semantic_fusion import (
     CLASS_NAMES, PALETTE, SemanticEvidence, visible_in_cone, voxel_keys)
+from semantic_mapping.tf_thread import TfThread
 
 
 def ns(stamp):
@@ -140,7 +142,7 @@ class ConeSemanticNode(Node):
         self.evidence = SemanticEvidence(self.min_observations, self.min_confidence)
         self.bridge = CvBridge()
         self.buffer = Buffer(node=self)
-        self.listener = TransformListener(self.buffer, self)
+        self.tf = TfThread(self.buffer, 'cone_semantic_tf')   # poses arrive in their own thread
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.future = None
         # Recent OHM maps, kept serialized: (stamp ns, CDR bytes). Converting a large Marker to
@@ -160,19 +162,18 @@ class ConeSemanticNode(Node):
             settings['device_used'] = str(self.device)
             (self.save_dir/'settings.json').write_text(json.dumps(settings, indent=2)+'\n')
             self.journal = open(self.save_dir/'frames.jsonl', 'a')
-        maps, camera, work = (MutuallyExclusiveCallbackGroup() for _ in range(3))
         self.create_subscription(Marker, self.map_topic, self.on_map,
                                  QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE,
-                                            history=HistoryPolicy.KEEP_LAST), callback_group=maps, raw=True)
-        self.create_subscription(Image, image_topic, self.on_image, qos_profile_sensor_data, callback_group=camera)
-        self.create_subscription(CameraInfo, info_topic, self.on_info, qos_profile_sensor_data, callback_group=camera)
+                                            history=HistoryPolicy.KEEP_LAST), raw=True)
+        self.create_subscription(Image, image_topic, self.on_image, qos_profile_sensor_data)
+        self.create_subscription(CameraInfo, info_topic, self.on_info, qos_profile_sensor_data)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.map_pub = self.create_publisher(PointCloud2, '~/semantic_map', latched)
         self.image_pub = self.create_publisher(Image, '~/segmentation', 1)
         self.status_pub = self.create_publisher(String, '~/status', latched)
         wall = Clock(clock_type=ClockType.STEADY_TIME)
-        self.create_timer(0.02, self.tick, clock=wall, callback_group=work)
-        self.create_timer(1.0, self.publish_status, clock=wall, callback_group=work)
+        self.create_timer(0.02, self.tick, clock=wall)
+        self.create_timer(1.0, self.publish_status, clock=wall)
         self.get_logger().info(f'Camera-cone semantic mapping on {self.device}: {self.resolution} m voxels, '
                                f'{self.cone_reach} m reach, map from {self.map_topic}')
 
@@ -215,7 +216,7 @@ class ConeSemanticNode(Node):
             self.future = None
         if not self.pending or self.intrinsic is None:
             return
-        maps = list(self.maps)   # copy: on_map appends from another thread
+        maps = list(self.maps)
         stamps = np.array([s for s, _ in maps], dtype=np.int64)
         waiting = list(self.pending)
         # The newest image that has a map (from the LiDAR scan nearest in time) and a camera pose.
@@ -325,11 +326,14 @@ class ConeSemanticNode(Node):
     def save_map(self, stamp, keys, labels, confidence, observations, posterior, occupied_keys, map_stamp):
         # keys/labels/...: voxels with camera evidence; occupied_keys: the whole OHM map used for
         # this image (for terrain analysis), as integer voxel keys (centre = (key + 0.5) * resolution).
-        np.savez_compressed(self.save_dir/'maps'/f'{stamp}.npz', keys=keys, resolution=self.resolution,
+        # Written to a temporary file first, so an interrupted save never leaves a damaged map.
+        temporary = self.save_dir/f'{stamp}.tmp.npz'
+        np.savez_compressed(temporary, keys=keys, resolution=self.resolution,
                             centres=((keys+.5)*self.resolution).astype(np.float32), labels=labels,
                             confidence=confidence, observations=observations, posterior=posterior,
                             class_names=np.array(CLASS_NAMES), occupied_keys=occupied_keys.astype(np.int32),
                             image_stamp_ns=stamp, map_stamp_ns=map_stamp)
+        os.replace(temporary, self.save_dir/'maps'/f'{stamp}.npz')
 
     def publish_status(self):
         self.write_counts()
@@ -348,24 +352,27 @@ class ConeSemanticNode(Node):
             self.write_counts()
             self.journal.close()
         self.pool.shutdown(wait=False, cancel_futures=True)
+        self.tf.close()
         super().destroy_node()
 
 
 def main(args=None):
     rclpy.init(args=args)
     node = ConeSemanticNode()
-    executor = MultiThreadedExecutor(num_threads=5)   # maps, camera, work, TF and spare
+    executor = SingleThreadedExecutor()   # TF and the model have their own threads (see tf_thread.py)
     executor.add_node(node)
     try:
         executor.spin()
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        # ros2 launch sends a second Ctrl+C; it must not interrupt saving the final map.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         try:
             node.destroy_node()
             if rclpy.ok():
                 rclpy.shutdown()
-        except KeyboardInterrupt:  # a second Ctrl+C from ros2 launch
+        except KeyboardInterrupt:  # a second Ctrl+C just before it was ignored
             pass
 
 

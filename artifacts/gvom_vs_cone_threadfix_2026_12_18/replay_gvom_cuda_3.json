@@ -1,0 +1,11 @@
+{
+  "run": "/home/thesis/thesis_runs/gvom_threadfix_2026_12_18/cuda_3",
+  "node_device": "cuda",
+  "direct_device": "cuda",
+  "scans": 260,
+  "maps": 177,
+  "identical_maps": 177,
+  "cells": 11599872,
+  "cells_with_different_state": 0,
+  "largest_difference": {}
+}

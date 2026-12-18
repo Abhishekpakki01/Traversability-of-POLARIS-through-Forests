@@ -1,0 +1,1 @@
+Superseded (18 Dec 2026): made before the threading fix. Use ../gvom_vs_cone_threadfix_2026_12_18 and docs/GVOM_VS_CONE_ROS2.md.

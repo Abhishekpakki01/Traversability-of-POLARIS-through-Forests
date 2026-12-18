@@ -1,0 +1,11 @@
+{
+  "run": "/home/thesis/thesis_runs/gvom_threadfix_2026_12_18/cpu_2",
+  "node_device": "cpu",
+  "direct_device": "cpu",
+  "scans": 76,
+  "maps": 71,
+  "identical_maps": 71,
+  "cells": 4653056,
+  "cells_with_different_state": 0,
+  "largest_difference": {}
+}

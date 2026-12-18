@@ -1,0 +1,15 @@
+{
+  "run": "/home/thesis/thesis_runs/cone_threadfix_2026_12_18/cpu_1/cone",
+  "node_device": "cpu",
+  "direct_device": "cpu",
+  "images": 49,
+  "maps_with_identical_labels_and_observations": 49,
+  "voxels_compared": 664042,
+  "different_labels": 0,
+  "different_observations": 0,
+  "largest_confidence_difference": 0.0,
+  "direct_model_ms": {
+    "median": 255.28571150016433,
+    "p95": 271.63012370033357
+  }
+}
