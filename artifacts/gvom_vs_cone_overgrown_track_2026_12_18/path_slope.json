@@ -1,0 +1,30 @@
+{
+  "down_meadows_moving_ros2": {
+    "poses": 308,
+    "path_m": 102.56414401068949,
+    "slope_length_m": 5.0,
+    "positions": 294,
+    "left_out_at_reversal": 0,
+    "median_deg": 11.667116490229223,
+    "p95_deg": 14.500664011276735,
+    "max_deg": 15.486836041947257,
+    "percent_at_least_10_deg": 57.14285714285714,
+    "percent_at_least_17_2_deg": 0.0,
+    "percent_at_least_20_deg": 0.0,
+    "net_height_change_m": -11.72754381592495
+  },
+  "down_meadows_overgrown_track_ros2": {
+    "poses": 422,
+    "path_m": 118.15833415618273,
+    "slope_length_m": 5.0,
+    "positions": 361,
+    "left_out_at_reversal": 51,
+    "median_deg": 3.2949169460525853,
+    "p95_deg": 5.5886361561000895,
+    "max_deg": 6.801841579085406,
+    "percent_at_least_10_deg": 0.0,
+    "percent_at_least_17_2_deg": 0.0,
+    "percent_at_least_20_deg": 0.0,
+    "net_height_change_m": -0.7139547018098646
+  }
+}

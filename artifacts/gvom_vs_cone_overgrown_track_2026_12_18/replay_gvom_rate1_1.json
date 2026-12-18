@@ -1,0 +1,11 @@
+{
+  "run": "/home/thesis/thesis_runs/compare_overgrown_track_2026_12_18/rate1_1/gvom",
+  "node_device": "cuda",
+  "direct_device": "cuda",
+  "scans": 412,
+  "maps": 319,
+  "identical_maps": 319,
+  "cells": 20905984,
+  "cells_with_different_state": 0,
+  "largest_difference": {}
+}

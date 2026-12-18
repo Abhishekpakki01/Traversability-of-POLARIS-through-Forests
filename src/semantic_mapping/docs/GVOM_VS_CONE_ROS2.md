@@ -190,8 +190,11 @@ G-VOM's non-traversable share is 25.4 % hard and 18.7 % negative obstacles.
   a slope of at least 0.3 rad (17 degrees), and only 0.9 % are dense voxels.
 - **G-VOM negative obstacles** cover 82 % of its map area: unseen cells where the nearest seen heights
   around them differ by more than 0.5 m, which is common on a sloping meadow.
-- **Cone caution** also comes from slope: in its caution cells the median slope is 12.8 degrees and the
-  median obstacle height is 0. The terrain analysis calls 10-20 degrees *caution*.
+- **Cone caution** also comes mostly from slope. The real slope of the driven path, from the odometry and
+  not from a map, has a median of 11.7 degrees and is at least 10 degrees on 57 % of the path, and the
+  terrain analysis calls 10-20 degrees *caution*. See "Real slope of the driven path" below. (An earlier
+  version gave the median slope inside the caution cells here. That was circular, because caution is
+  itself defined by slope.)
 - **The camera** changed 823 of 84,268 cells (1.0 %): 652 from non-traversable to caution, 170 from
   traversable to caution and 1 from caution to non-traversable. Looking 2 s ahead it changed 2 of the 284
   poses, and none in the normal-speed runs. On the final map it moved about 5 % of the poses from
@@ -204,3 +207,127 @@ had little effect on the maps and path results.
 
 These are comparisons between the maps and against the driven path, with G-VOM's default
 thresholds and placeholder vehicle limits; they are not accuracy measurements.
+
+## Second section: overgrown track with bushes and some trees (18 Dec 2026)
+
+### How it was chosen
+
+This is 76-119 s of the same source recording as the meadow (`down_meadows_0.bag`, 44-76 s), which the
+vehicle drove directly after it. It was chosen from five preview images, **before any results were seen**.
+The criterion was trees clearly close to the track in at least three of the five images. **Only one image
+(97.5 s) clearly met it**; 77 and 108 s were borderline, 87 s is an open clearing and 118 s shows mostly
+tall bushes. The section was then used anyway, as an *overgrown track with bushes and some trees*. The
+images are in `preview_images.jpg`.
+
+Nothing was tuned: the saved settings of both nodes are identical to those of the meadow runs. Topics,
+message types, image size and mounting positions are the same too. The recorded poses have no jumps (three
+gaps over 150 ms, the longest 0.5 s). The vehicle reverses for about 10 m between 101 and 109 s.
+
+Files: `artifacts/gvom_vs_cone_overgrown_track_2026_12_18`; meadow:
+`artifacts/gvom_vs_cone_reliable_2026_12_18`.
+
+### Both sections side by side
+
+Reliable scan delivery, GPU. Maps and path from the one 0.1x run; speed from three runs at normal speed.
+
+| | Meadow | Overgrown track |
+|---|---|---|
+| **Recording** | | |
+| Length / driven path | 32 s / 103 m | 43 s / 118 m |
+| LiDAR scans / images | 320 / 320 | 429 / 430 |
+| Real path slope over 5 m: median / maximum | 11.7 / 15.5 deg | 3.3 / 6.8 deg |
+| Share of the path at 10 degrees or more | 57 % | 0 % |
+| **Driven path, 2 s ahead** (poses) | 284 | 396 |
+| G-VOM: traversable / soft / non-traversable | 53.2 / 2.8 / 44.0 % | 73.2 / 0.5 / 25.5 % |
+| - of which hard / negative obstacle | 25.4 / 18.7 % | 8.3 / 17.2 % |
+| Cone: traversable / caution / non-traversable | 6.0 / 72.5 / 21.5 % | 27.0 / 71.7 / 1.3 % |
+| OHM geometry only (no camera) | 6.0 / 71.8 / 22.2 % | 27.8 / 70.5 / 1.8 % |
+| **Final maps** | | |
+| Area with a state in both maps | 3,371 m2 | 3,306 m2 |
+| Agreement between the maps | 22.9 % | 53.5 % |
+| Agreement expected by chance (Cohen's kappa) | 22.5 % (0.01) | 51.1 % (0.05) |
+| **Effect of the camera** | | |
+| Cells changed | 823 of 84,268 (1.0 %) | 1,392 of 82,647 (1.7 %) |
+| - non-traversable to caution | 652 | 1,367 |
+| - traversable to caution / caution to non-traversable | 170 / 1 | 17 / 8 |
+| Path poses changed, 2 s ahead | 2 of 284 (0.7 %) | 5 of 396 (1.3 %) |
+| - at normal speed, three runs | 0, 0, 0 | 0, 3, 3 |
+| Voxels with a camera class | 28,730 | 36,561 |
+| - vegetation / ground / water / obstacle / trunk | 21,833 / 6,572 / 276 / 43 / 6 | 32,183 / 4,263 / 33 / 82 / 0 |
+| **Speed, three runs at 1.0x** | | |
+| G-VOM scans used | 296, 295, 293 of 320 (92 %) | 412, 412, 414 of 429 (96 %) |
+| G-VOM per scan / per map, median | 37-38 / 30-31 ms | 31 / 26-27 ms |
+| Cone images used | 76, 79, 78 of 320 (24 %) | 54, 58, 58 of 430 (13 %) |
+| Cone per image, median | 294-298 ms | 565-649 ms |
+| - camera model / reading the OHM map | 46-49 / 165-171 ms | 46-48 / 382-459 ms |
+| Cone, from image to published map, median | 461-475 ms | 816-913 ms |
+
+In the 0.1x run on the track, G-VOM used 418 of 429 scans and the cone node 356 of 430 images. In the
+G-VOM path row, 0.8 % of the poses (three) had no map state, so that row does not add up to 100 %.
+
+### Same-map check
+
+All 1,349 G-VOM maps of the four comparison runs (319, 306, 317 and 407) are identical to direct calls.
+The check of the cone method needs every map saved, so it used an extra run at normal speed without G-VOM:
+all 54 maps (1,043,294 voxels) have identical labels, observation counts and confidences.
+
+### Real slope of the driven path
+
+`tools/driven_path_slope.py` calculates this from `/lidar_odometry` only: for every pose, the height change
+over the next 5 m of path. It is the slope along the driving direction, without the side slope. On the
+track, 51 of 412 positions around the reversal are left out: there, 5 m of path ends close to where it
+began, so the slope means nothing (with them, the maximum would wrongly be 12.5 degrees).
+
+**The two methods use different slope limits**, so the same slope gets different states:
+
+| | caution from | non-traversable from |
+|---|---|---|
+| G-VOM | no slope caution | 17.2 degrees (0.3 rad, *hard obstacle*) |
+| Cone / OHM terrain analysis | 10 degrees | 20 degrees |
+
+### What the slope explains, and what it does not
+
+The table above uses the worst cell under the vehicle. The shares below count every cell under the
+vehicle, 2 s ahead (`tools/explain_driven_path.py`).
+
+| | Meadow | Overgrown track |
+|---|---|---|
+| Cone cells: traversable / caution / non-traversable | 37.9 / 59.9 / 2.2 % | 82.3 / 17.6 / 0.1 % |
+| Caution cells decided by slope / roughness / obstacle height | 69 / 1 / 30 % | 6 / 21 / 73 % |
+| G-VOM cells: traversable / soft / hard / negative | 84.7 / 0.3 / 10.1 / 4.9 % | 91.3 / 0.1 / 3.6 / 5.1 % |
+| G-VOM 3 x 3 cell slope: median / 95th percentile | 9.1 / 21.4 deg | 2.3 / 14.3 deg |
+
+- **Cone caution in the meadow is mostly real slope.** More than half of the path is inside the 10-20
+  degree caution range. Where the real slope is at least 10 degrees, 90 % of the poses are caution;
+  below 10 degrees, 52 %.
+- **Cone caution on the track is not slope.** The path never reaches 10 degrees, yet 72 % of the poses are
+  still caution, nearly as many as in the meadow. Here it comes from obstacle height (0.15-0.30 m above
+  the estimated ground, which is about one 0.2 m voxel, or taller vegetation relaxed by the camera) and
+  from roughness. Only 18 % of the cells are caution, but one such cell is enough to make a pose caution.
+  The similar pose shares (72.5 and 71.7 %) therefore have different causes.
+- **G-VOM hard obstacles follow the slope, but the path itself is never steep enough.** They fall from
+  25.4 to 8.3 % of the poses on the flatter track. In the meadow, 65 % of the poses on slopes of at least
+  10 degrees are non-traversable (hard or negative), against 19 % below. But the real path slope is at most
+  15.5 degrees, under the 17.2 degree limit, so no hard cell on the path is explained by the path slope
+  alone. The limit is applied to small plane fits (3 x 3 cells), which vary more than the slope over 5 m:
+  on an 11.7 degree hillside only about 5 degrees more is needed. This can be local unevenness, side slope,
+  vegetation or noise; these data do not separate them.
+- **G-VOM negative obstacles hardly change** (18.7 and 17.2 % of the poses), so the path slope does not
+  explain them.
+
+### What can be said about the two sections
+
+- **The higher agreement on the track is not better agreement.** Both maps call most cells beside the track
+  non-traversable (49 % of the cells in both maps, against 20 % in the meadow), so they agree more often by
+  chance. Compared with chance, the maps are almost unrelated in both sections.
+- **The camera had a small effect in both sections.** It was somewhat larger on the track, nearly always
+  relaxing non-traversable vegetation to caution. Whether that was right is not known. No voxel on the track
+  was labelled as a trunk, although some trees are visible.
+- **The cone method is slower on the track** because its OHM map is larger (median 202,000 occupied voxels
+  against 71,000 in the 0.1x runs) and reading that message takes most of the time. It handles about 1.3
+  images per second, against 2.4 in the meadow.
+
+**Limits:** two sections of one drive, one vehicle and one day, with no labelled ground truth. G-VOM uses
+its default thresholds and the vehicle limits are placeholders. Driving over a place shows that this
+vehicle could pass there; the land beside the path has no such check. The table shows how the methods
+differ, not which one is more accurate, and nothing here is about driving in dense woodland.

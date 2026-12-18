@@ -1,0 +1,82 @@
+{
+  "run": "rate01",
+  "bag": "down_meadows_moving_ros2",
+  "lookahead_s": 2.0,
+  "real_path_slope_5m_deg": {
+    "median": 11.667116490229223,
+    "max": 15.486836041947257,
+    "percent_at_least_10": 57.14285714285714
+  },
+  "poses_by_real_slope": {
+    "real_slope_below_10": {
+      "gvom": {
+        "poses": 126,
+        "unobserved_percent": 0.0,
+        "traversable_percent": 74.60317460317461,
+        "caution_percent": 6.349206349206349,
+        "non_traversable_percent": 19.047619047619047
+      },
+      "cone": {
+        "poses": 126,
+        "unobserved_percent": 0.0,
+        "traversable_percent": 12.698412698412698,
+        "caution_percent": 51.587301587301596,
+        "non_traversable_percent": 35.714285714285715
+      }
+    },
+    "real_slope_at_least_10": {
+      "gvom": {
+        "poses": 148,
+        "unobserved_percent": 0.0,
+        "traversable_percent": 35.13513513513514,
+        "caution_percent": 0.0,
+        "non_traversable_percent": 64.86486486486487
+      },
+      "cone": {
+        "poses": 144,
+        "unobserved_percent": 0.0,
+        "traversable_percent": 0.0,
+        "caution_percent": 90.27777777777779,
+        "non_traversable_percent": 9.722222222222223
+      }
+    }
+  },
+  "final_maps": {
+    "cells": 84268,
+    "agreement_percent": 22.879384819860444,
+    "chance_percent": 22.464254271975587,
+    "kappa": 0.005354053720474054,
+    "both_non_traversable_percent": 19.620733849147957
+  },
+  "cone": {
+    "cells": 6682,
+    "percent": {
+      "traversable": 37.93774319066148,
+      "caution": 59.87728225082311,
+      "non_traversable": 2.1849745585154143
+    },
+    "caution_decided_by_percent": {
+      "slope": 69.35766058485379,
+      "roughness": 0.5498625343664084,
+      "obstacle_height": 30.092476880779806
+    },
+    "cell_slope_deg": {
+      "median": 9.096859030137981,
+      "p95": 15.397480992347786
+    }
+  },
+  "gvom": {
+    "cells": 2706,
+    "percent": {
+      "traversable": 84.66371027346638,
+      "soft": 0.29563932002956395,
+      "hard": 10.125646711012564,
+      "negative": 4.9150036954915
+    },
+    "cell_slope_deg": {
+      "median": 9.0538330078125,
+      "p95": 21.425152492523193,
+      "percent_at_least_17_2": 10.686427457098285
+    }
+  }
+}

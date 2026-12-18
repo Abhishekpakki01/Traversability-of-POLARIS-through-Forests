@@ -1,0 +1,15 @@
+{
+  "run": "/home/thesis/thesis_runs/compare_overgrown_track_2026_12_18/conecheck/cone",
+  "node_device": "cuda",
+  "direct_device": "cuda",
+  "images": 54,
+  "maps_with_identical_labels_and_observations": 54,
+  "voxels_compared": 1043294,
+  "different_labels": 0,
+  "different_observations": 0,
+  "largest_confidence_difference": 0.0,
+  "direct_model_ms": {
+    "median": 42.06991900173307,
+    "p95": 45.77212979966134
+  }
+}
