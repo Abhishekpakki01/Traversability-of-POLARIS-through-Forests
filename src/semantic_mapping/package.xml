@@ -20,6 +20,8 @@
   <depend>geometry_msgs</depend>
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
+  <!-- OHM is built from src/ohm in the same workspace; this makes colcon build it first. -->
+  <depend>ohm</depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>cv_bridge</exec_depend>
   <exec_depend>message_filters</exec_depend>

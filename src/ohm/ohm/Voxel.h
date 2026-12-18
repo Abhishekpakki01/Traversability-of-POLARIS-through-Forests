@@ -8,6 +8,7 @@
 #define OHMVOXEL_H
 
 #include "OhmConfig.h"
+#include <utility>  // std::exchange; needed by GCC 13 (Ubuntu 24.04)
 
 #include "Key.h"
 #include "MapChunk.h"

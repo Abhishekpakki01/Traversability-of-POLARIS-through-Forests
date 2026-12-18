@@ -69,8 +69,8 @@ def check_system():
 
 def check_ros():
     distro = os.environ.get('ROS_DISTRO')
-    report('ROS_DISTRO', 'OK' if distro == 'humble' else 'MISSING',
-           distro or 'not set: source /opt/ros/humble/setup.bash')
+    report('ROS_DISTRO', 'OK' if distro in ('humble', 'jazzy') else 'MISSING',
+           distro or 'not set: source /opt/ros/<humble or jazzy>/setup.bash')
     for module in ('rclpy', 'tf2_ros', 'cv_bridge', 'sensor_msgs_py', 'message_filters', 'rosbag2_py'):
         check_import(module)
     try:
@@ -88,7 +88,7 @@ def check_python():
         check_import(module)
     np = sys.modules.get('numpy')
     if np is not None and int(np.__version__.split('.')[0]) >= 2:
-        report('numpy < 2', 'WARN', 'ROS 2 Humble (cv_bridge) is built for numpy 1.x: pip install "numpy<2"')
+        report('numpy < 2', 'WARN', 'ROS 2 Humble and Jazzy (cv_bridge) are built for numpy 1.x: pip install "numpy<2"')
 
 
 def check_torch():

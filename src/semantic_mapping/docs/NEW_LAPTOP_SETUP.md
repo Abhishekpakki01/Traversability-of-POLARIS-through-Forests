@@ -1,64 +1,80 @@
 # Setting up a new computer
 
-These steps set up a new computer so it can run the G-VOM node, the camera node and the
-tests. They assume Windows with WSL2 and Ubuntu 22.04, as on the first laptop. On a
-native Ubuntu 22.04 install, skip step 1 and do step 1b (the NVIDIA Linux driver) instead.
+These steps set up a computer so it can run the G-VOM node, the camera node and the
+tests. There are two supported setups:
+
+| | Ubuntu 24.04 (new laptop) | Ubuntu 22.04 (first laptop, WSL2) |
+|---|---|---|
+| ROS 2 release | **Jazzy** | Humble |
+| Python | 3.12 | 3.10 |
+| Tested | build, all tests and a G-VOM bag run, in a `ros:jazzy` container (18 Dec 2026) | everything, since Oct 2026 |
+
+The same code runs on both. Two small build fixes were needed for Ubuntu 24.04:
+
+- `package.xml` now declares that `semantic_mapping` depends on `ohm`, so colcon builds
+  OHM first.
+- Eight OHM source files now include `<utility>`, which GCC 13 no longer pulls in
+  through other headers.
+
+Below, `<distro>` means `jazzy` on Ubuntu 24.04 and `humble` on Ubuntu 22.04.
 
 The code and small files come from GitHub. The model weights and the TartanDrive bag
 do not, because they are too large or not ours to publish. Steps 5 and 6 cover them.
 
-## 1. WSL2 and the GPU driver (Windows side)
+## 0. Internet
 
-1. Install or update the NVIDIA driver for Windows from nvidia.com. Do **not** install
-   an NVIDIA driver inside Ubuntu: WSL2 uses the Windows one.
-2. In PowerShell as administrator: `wsl --install -d Ubuntu-22.04`, then restart.
-3. Optional, if the laptop has 16 GB or more: create `%UserProfile%\.wslconfig` with
-   ```
-   [wsl2]
-   memory=12GB
-   ```
-   and run `wsl --shutdown` once.
-4. In Ubuntu, `nvidia-smi` should print the GPU name.
-
-## 1b. Native Ubuntu instead: Ubuntu version and NVIDIA driver
-
-ROS 2 Humble needs **Ubuntu 22.04**. Check the version first:
+`apt` errors such as `Temporary failure resolving 'fi.archive.ubuntu.com'` mean that the
+computer cannot reach the internet or look up names (DNS). They are not driver errors.
 
 ```bash
-lsb_release -ds                 # should say Ubuntu 22.04.x LTS
-lspci | grep -i nvidia          # is there an NVIDIA GPU?
-nvidia-smi                      # works only if a driver is already installed
+ping -c 3 8.8.8.8                  # network
+ping -c 3 fi.archive.ubuntu.com    # name lookup
 ```
 
-On Ubuntu 24.04 the ROS 2 release is Jazzy, not Humble. The code was only tested on
-Humble, so Jazzy would need extra testing.
+If the first works and the second does not, reconnect or change the network. A managed
+lab computer may need a proxy setting from its administrator.
 
-Install the driver that Ubuntu recommends:
+## 1. NVIDIA driver
+
+**Native Ubuntu:**
 
 ```bash
-sudo apt update
-ubuntu-drivers devices          # lists the GPU and marks one driver "recommended"
+cat /etc/os-release | head -2   # Ubuntu version (lsb_release may not be installed)
+ubuntu-drivers devices          # the GPU and the "recommended" driver
 sudo ubuntu-drivers install     # installs the recommended driver
 sudo reboot
-nvidia-smi                      # GPU name and driver version; need 570 or newer for step 3
+nvidia-smi                      # GPU name and driver version; need 570 or newer
 ```
 
-If the recommended driver is older than 570, install a newer one by name, for example
-`sudo apt install nvidia-driver-570`, and reboot. If Secure Boot is on, the installer asks
-for a password. After the reboot a blue "MOK management" screen appears: choose
-*Enroll MOK*, then *Continue*, enter that password and reboot. If this step is skipped,
-the driver does not load and `nvidia-smi` fails. The CUDA Toolkit is not needed, because
-PyTorch brings its own CUDA.
+`ubuntu-drivers` prints `udevadm hwdb is deprecated` many times; that line is harmless.
 
-## 2. ROS 2 Humble
+If Secure Boot is on, the installer asks for a password. After the reboot a blue
+"MOK management" screen appears: choose *Enroll MOK*, then *Continue*, enter that
+password and reboot. If this step is skipped, the driver does not load and `nvidia-smi`
+fails; `sudo update-secureboot-policy --enroll-key` and a reboot bring the screen back.
 
-Follow https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html
-(the `ros2-apt-source` package sets up the apt source), then:
+The CUDA Toolkit is not needed, because PyTorch brings its own CUDA.
+
+**Windows with WSL2:** install the NVIDIA driver for Windows from nvidia.com. Do not
+install an NVIDIA driver inside Ubuntu. Then, in PowerShell as administrator, run
+`wsl --install -d Ubuntu-22.04` and restart. `nvidia-smi` inside Ubuntu should then
+show the GPU.
+
+## 2. ROS 2
+
+Follow the official guide for your release. The `ros2-apt-source` package sets up the
+apt source:
+
+- Jazzy: https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
+- Humble: https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html
+
+Then install the extra packages:
 
 ```bash
+D=jazzy        # or humble
 sudo apt update
-sudo apt install -y ros-humble-desktop ros-dev-tools python3-rosdep \
-  ros-humble-cv-bridge ros-humble-rosbag2-storage-default-plugins \
+sudo apt install -y ros-$D-desktop ros-dev-tools python3-rosdep \
+  ros-$D-cv-bridge ros-$D-rosbag2-storage-default-plugins \
   python3-pip python3-pytest python3-scipy python3-opencv python3-matplotlib python3-yaml \
   libglew-dev libglfw3-dev libglm-dev ocl-icd-opencl-dev libeigen3-dev zlib1g-dev git
 sudo rosdep init || true
@@ -67,16 +83,24 @@ rosdep update
 
 ## 3. PyTorch with GPU support
 
-ROS 2 Humble uses the system Python, so install PyTorch for that Python:
+ROS 2 uses the system Python, so install PyTorch for that Python:
 
 ```bash
+# Ubuntu 24.04: pip refuses to touch the system Python unless told to
+/usr/bin/python3 -m pip install --user --break-system-packages torch --index-url https://download.pytorch.org/whl/cu128
+# Ubuntu 22.04
 /usr/bin/python3 -m pip install --user torch --index-url https://download.pytorch.org/whl/cu128
+
 /usr/bin/python3 -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
-The CUDA 12.8 build supports GPUs from about 2018 on (RTX 20, 30, 40 and 50 series).
-It does not support the GTX 1050 of the first laptop. Keep NumPy below 2; ROS 2 Humble
-needs NumPy 1. Do not `pip install opencv-python`, because it can pull in NumPy 2.
+The CUDA 12.8 build supports GPUs from about 2018 on: Turing (Quadro T-series,
+RTX 20), Ampere, Ada and Blackwell. It does not support the GTX 1050 of the first
+laptop.
+
+`--user` puts PyTorch in `~/.local`, not in the system folders. Keep NumPy below 2,
+because ROS 2 needs NumPy 1; Ubuntu's own NumPy is 1.26 on 24.04. Do not
+`pip install opencv-python`, because it can pull in NumPy 2.
 
 ## 4. Code
 
@@ -85,16 +109,16 @@ cd ~
 git clone https://github.com/Abhishekpakki01/Traversability-of-POLARIS-through-Forests.git
 ln -s ~/Traversability-of-POLARIS-through-Forests ~/semantic_map_ws   # older launch files use this path
 cd ~/Traversability-of-POLARIS-through-Forests
-source /opt/ros/humble/setup.bash
+source /opt/ros/$D/setup.bash
 rosdep install --from-paths src --ignore-src -y -r
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release \
   -DOHM_FEATURE_CUDA=OFF -DOHM_FEATURE_HEIGHTMAP_IMAGE=OFF -DOHM_FEATURE_TEST=OFF
 source install/setup.bash
 ```
 
-This builds both packages: `ohm` (the occupancy mapper) and `semantic_mapping`. On the
-first laptop, OHM was built the same way (OpenCL on, CUDA off). The OHM build takes
-several minutes.
+This builds both packages: `ohm` (the occupancy mapper) and `semantic_mapping`. OHM is
+built with OpenCL on and CUDA off, as on the first laptop, and takes several minutes. A
+few `-Wmaybe-uninitialized` warnings in `ohm_occupancy_pose_node.cpp` are expected.
 
 ## 5. GOOSE segmentation weights (98 MB)
 
@@ -110,25 +134,27 @@ sha256sum ppliteseg_class_512.pth
 
 ## 6. TartanDrive bag (760 MB)
 
-Copy the whole folder from the old laptop, for example through a USB drive. In WSL,
-Windows drives are under `/mnt/` (a USB drive at `D:` is `/mnt/d`).
+Copy the whole folder from the old laptop with a USB drive. On the old laptop (WSL2),
+Windows drives are under `/mnt/` (a USB drive at `D:` is `/mnt/d`). On native Ubuntu a
+USB drive appears under `/media/$USER/`.
 
 ```bash
 # old laptop
 cp -r ~/thesis_data/tartan_drive_2_sample/down_meadows_moving_ros2 /mnt/d/
 # new laptop
 mkdir -p ~/thesis_data/tartan_drive_2_sample
-cp -r /mnt/d/down_meadows_moving_ros2 ~/thesis_data/tartan_drive_2_sample/
+cp -r /media/$USER/<drive>/down_meadows_moving_ros2 ~/thesis_data/tartan_drive_2_sample/
 ```
 
-The folder must hold `metadata.yaml` and `down_meadows_moving_ros2.db3`. How the excerpt
-was made is in `data_provenance/` and `docs/SECOND_TERRAIN_TARTAN.md`.
+The folder must hold `metadata.yaml` and `down_meadows_moving_ros2.db3`. Jazzy reads this
+sqlite3 bag made with Humble. How the excerpt was made is in `data_provenance/` and
+`docs/SECOND_TERRAIN_TARTAN.md`.
 
 ## 7. Check the computer
 
 ```bash
 cd ~/Traversability-of-POLARIS-through-Forests
-source /opt/ros/humble/setup.bash && source install/setup.bash
+source /opt/ros/$D/setup.bash && source install/setup.bash
 cd src/semantic_mapping
 python3 tools/check_machine.py --out ~/machine_check.json
 ```
@@ -145,19 +171,19 @@ The script then times G-VOM on a synthetic scan on the CPU and on the GPU. Real 
 are larger and slower: on the first laptop the CPU took about 0.3 s for the synthetic
 scan, but 1–3 s per scan of the bag. The real speed comes from the bag run in step 8.
 
-For reference, the first laptop (GTX 1050, 8 threads, 11.6 GB for WSL) failed three
-checks: the GPU architecture, the GPU kernel test and G-VOM on the GPU.
-
 ## 8. Tests and the G-VOM run
 
 ```bash
 cd ~/Traversability-of-POLARIS-through-Forests/src/semantic_mapping
-PYTHONPATH=$PWD:$PYTHONPATH python3 -m pytest -q test
+PYTHONPATH=$PWD:$PYTHONPATH python3 -m pytest -q test      # 96 passed, 1 skipped
 ros2 launch semantic_mapping gvom_tartan.launch.py device:=cuda save_dir:=$HOME/gvom_run_gpu
 ```
 
 `timing.jsonl` in the save folder has the time of every scan and every map. See
 `docs/GVOM_ROS2.md`.
+
+On Jazzy, `ROS_LOCALHOST_ONLY=1` from the older guides still works but prints a
+deprecation warning. The Jazzy setting is `export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`.
 
 ## Private files that are not on GitHub
 

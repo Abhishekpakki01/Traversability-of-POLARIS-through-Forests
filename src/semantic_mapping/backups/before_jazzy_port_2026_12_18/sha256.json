@@ -1,0 +1,13 @@
+{
+  "src/semantic_mapping/package.xml": "0efbc1efd928358e8f4933dfc521d9066ccb881f55fc3e9dea24aaceccfc11de",
+  "src/ohm/gputil/cuda/gpuPinnedBuffer.cpp": "3a2ba26bc60e88673749d6db7c8c73506e4122dde497d2f431ed55b3ab1f6890",
+  "src/ohm/gputil/cl/gpuPinnedBuffer.cpp": "400c5215d28bf945528f7a06fd7a9cb7d6e627e8391fc70c1b8a044dff08dbc6",
+  "src/ohm/ohm/VoxelBuffer.cpp": "19eccad52a637a7898b21f8f2c0c17a77d62c32c4fba80088e4f23a31260e743",
+  "src/ohm/gputil/cuda/gpuQueue.cpp": "047c00ba18cbc2d06389488e7f5eeafb62042b350fe3abd928bdf78279376f86",
+  "src/ohm/ohm/Voxel.h": "9ae52c963d2472748f4fcc1e47c93ac206ea67470a48755906022bc12aa2a79d",
+  "src/ohm/ohm/MapChunk.cpp": "b40a0c1aa8e9c6a8faf6fec30e5584592ea4919b582cb5518a2cde2b510c84e1",
+  "src/ohm/gputil/cl/gpuQueue.cpp": "8cac6f3e41fcbd95ca51bd7724bfc41f280924e06eacab26a220c71f0ef79f46",
+  "src/ohm/ohmutil/PlyPointStream.cpp": "7ad8286187ca22eb4d390826c21e190c55ac3daaa97bfe11248ef5f617e4e9ce",
+  "src/semantic_mapping/tools/check_machine.py": "20bee8f39d8a22f4b5b50da36a89ce08f780587a6713a913a3a302451d8e7b18",
+  "src/semantic_mapping/docs/NEW_LAPTOP_SETUP.md": "38de913539f1e83632b60d614f5c78b7c934ea7e516218c6bf1cfdd55a23f064"
+}

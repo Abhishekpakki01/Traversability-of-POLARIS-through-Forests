@@ -4,6 +4,7 @@
 //
 // Author: Kazys Stepanas
 #include "gputil/gpuPinnedBuffer.h"
+#include <utility>  // std::exchange; needed by GCC 13 (Ubuntu 24.04)
 
 #include "gputil/cl/gpuBufferDetail.h"
 #include "gputil/gpuBuffer.h"

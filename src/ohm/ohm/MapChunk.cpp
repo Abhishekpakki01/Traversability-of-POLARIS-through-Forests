@@ -4,6 +4,7 @@
 //
 // Author: Kazys Stepanas
 #include "MapChunk.h"
+#include <utility>  // std::exchange; needed by GCC 13 (Ubuntu 24.04)
 
 #include "DefaultLayer.h"
 #include "MapLayer.h"
