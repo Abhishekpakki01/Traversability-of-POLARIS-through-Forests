@@ -21,6 +21,29 @@ Below, `<distro>` means `jazzy` on Ubuntu 24.04 and `humble` on Ubuntu 22.04.
 The code and small files come from GitHub. The model weights and the TartanDrive bag
 do not, because they are too large or not ours to publish. Steps 5 and 6 cover them.
 
+## Quick way: the setup script (native Ubuntu 24.04)
+
+`tools/setup_ubuntu2404_jazzy.sh` does steps 2 to 8 below in one go. Copy the bag folder
+`down_meadows_moving_ros2` from the old laptop (USB stick), then:
+
+```bash
+curl -LO https://raw.githubusercontent.com/Abhishekpakki01/Traversability-of-POLARIS-through-Forests/main/src/semantic_mapping/tools/setup_ubuntu2404_jazzy.sh
+bash setup_ubuntu2404_jazzy.sh --bag-from /media/$USER/<usb>/down_meadows_moving_ros2
+```
+
+It asks for the sudo password. It never installs or changes drivers, never runs
+`apt upgrade`, and installs ROS 2 without RViz unless `--with-rviz` is given.
+
+Installing new packages can still upgrade packages that are already installed, when a
+new package needs a newer version of them. On a computer with many pending updates this
+could touch graphics libraries. The script therefore simulates every install first. If
+anything already installed would be upgraded or removed, it stops before changing
+anything and writes the list to `~/apt_would_change.txt`. Show that list to the
+administrator; only with their agreement rerun with `--allow-upgrades`.
+
+Exit codes: 0 done, 1 wrong Ubuntu version or `nvidia-smi` fails, 3 stopped by the
+upgrade check. Running it again skips the finished steps.
+
 ## 0. Internet
 
 `apt` errors such as `Temporary failure resolving 'fi.archive.ubuntu.com'` mean that the
@@ -36,22 +59,17 @@ lab computer may need a proxy setting from its administrator.
 
 ## 1. NVIDIA driver
 
-**Native Ubuntu:**
+Check only; do not install or change a driver on a managed computer.
 
 ```bash
 cat /etc/os-release | head -2   # Ubuntu version (lsb_release may not be installed)
-ubuntu-drivers devices          # the GPU and the "recommended" driver
-sudo ubuntu-drivers install     # installs the recommended driver
-sudo reboot
 nvidia-smi                      # GPU name and driver version; need 570 or newer
 ```
 
-`ubuntu-drivers` prints `udevadm hwdb is deprecated` many times; that line is harmless.
-
-If Secure Boot is on, the installer asks for a password. After the reboot a blue
-"MOK management" screen appears: choose *Enroll MOK*, then *Continue*, enter that
-password and reboot. If this step is skipped, the driver does not load and `nvidia-smi`
-fails; `sudo update-secureboot-policy --enroll-key` and a reboot bring the screen back.
+If `nvidia-smi` fails, ask the computer's administrator. On the new laptop (Quadro
+T2000, driver 580.196.07) a driver change on 18 Dec 2026 broke the desktop until the
+administrator fixed it, so its driver, display (GDM/Wayland) settings and pending system
+updates are left alone.
 
 The CUDA Toolkit is not needed, because PyTorch brings its own CUDA.
 
@@ -67,6 +85,12 @@ apt source:
 
 - Jazzy: https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
 - Humble: https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html
+
+The official guide says to run `sudo apt upgrade` first. Skip that on a managed computer
+(ask the administrator), and before each `apt install` below run the same command with
+`-s` added (simulate). Lines starting with `Inst <package> [<old version>]` are upgrades of
+installed packages; if there are any, ask before going on. `ros-$D-ros-base` instead of
+`ros-$D-desktop` avoids RViz and its graphics libraries.
 
 Then install the extra packages:
 
@@ -175,9 +199,14 @@ scan, but 1–3 s per scan of the bag. The real speed comes from the bag run in 
 
 ```bash
 cd ~/Traversability-of-POLARIS-through-Forests/src/semantic_mapping
-PYTHONPATH=$PWD:$PYTHONPATH python3 -m pytest -q test      # 96 passed, 1 skipped
-ros2 launch semantic_mapping gvom_tartan.launch.py device:=cuda save_dir:=$HOME/gvom_run_gpu
+PYTHONPATH=$PWD:$PYTHONPATH python3 -m pytest -q test      # 103 passed, 1 skipped (18 Dec 2026)
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+ros2 launch semantic_mapping gvom_tartan.launch.py device:=cuda rviz:=false \
+  save_dir:=$HOME/thesis_runs/gvom_gpu_rate1
 ```
+
+Leave out `rviz:=false` if RViz is installed. On a Wayland desktop RViz may need
+`QT_QPA_PLATFORM=xcb` in front of the command.
 
 `timing.jsonl` in the save folder has the time of every scan and every map. See
 `docs/GVOM_ROS2.md`.
