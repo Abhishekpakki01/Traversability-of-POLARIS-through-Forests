@@ -82,6 +82,21 @@ hard or negative obstacle → non-traversable.
 
 ## First results (18 Dec 2026, first laptop, CPU only, playback 0.05×)
 
+> **Correction (18 Dec 2026, evening): do not use the speed numbers below.** They measure a
+> threading problem in the two ROS nodes as well as the methods. The same code, called
+> directly on messages of this recording on the same computer (4 threads, no ROS executor),
+> is much faster:
+>
+> | Median | In the ROS node | Called directly |
+> |---|---|---|
+> | G-VOM, one scan (43 scans) | 1505 ms | 405 ms |
+> | G-VOM, one map update | 1218 ms | 261 ms |
+> | Camera model, one image (12 images) | 2765 ms | 572 ms |
+>
+> The map and driven-path results are also provisional. The method is unchanged, but the
+> slow nodes used only about a third of the scans and images, so these results must be
+> repeated once the nodes are fixed.
+
 Each method ran alone on the same recording at 0.05× speed:
 `artifacts/gvom_vs_cone_2026_12_18/` (report.json, maps.png, driven_path.png).
 

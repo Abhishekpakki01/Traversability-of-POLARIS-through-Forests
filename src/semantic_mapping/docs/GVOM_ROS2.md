@@ -74,6 +74,8 @@ PYTHONPATH=$PWD /usr/bin/python3 -m pytest -q test/test_gvom.py
 - The GTX 1050 cannot be used: the installed PyTorch has no kernels for it, so the node falls
   back to the CPU automatically (`device: auto`).
 - Speed on the CPU (4 threads): about 1–3 s per scan and 1–2 s per map update at full range.
+  **Correction (18 Dec 2026):** this includes a threading problem in the ROS node; see the
+  correction in `GVOM_VS_CONE_ROS2.md`.
   At real playback speed the node handled 4 of the 320 scans. The paper reports 9–12 Hz on an
   RTX 4000 laptop GPU. Real-time numbers must be measured on the new laptop; for map comparisons
   the recording can be played slowly (`rate:=0.05`) so every scan is processed.
