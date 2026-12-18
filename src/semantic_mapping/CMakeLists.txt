@@ -48,6 +48,7 @@ install(PROGRAMS
   scripts/tartan_recorded_camera_adapter.py
   scripts/offline_demo_view.py
   scripts/gvom_node.py
+  scripts/cone_semantic_node.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
