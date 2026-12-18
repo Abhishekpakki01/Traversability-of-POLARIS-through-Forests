@@ -79,3 +79,47 @@ hard or negative obstacle → non-traversable.
 - The vehicle limits are placeholders, and G-VOM uses the authors' default thresholds.
 - Speeds depend on the computer. The first laptop has no usable GPU, so both methods ran on
   its CPU.
+
+## First results (18 Dec 2026, first laptop, CPU only, playback 0.05×)
+
+Each method ran alone on the same recording at 0.05× speed:
+`artifacts/gvom_vs_cone_2026_12_18/` (report.json, maps.png, driven_path.png).
+
+**Speed** (first laptop: Intel Core i5-8300H, 4 PyTorch threads, no GPU):
+
+| | G-VOM | Cone |
+|---|---|---|
+| Inputs handled | 107 of 320 scans | 97 of 320 images |
+| Time per input, median (95th percentile) | 1.5 s (6.2 s) per scan, plus 1.3 s per map | 4.8 s (11.3 s) per image: model 2.8 s, reading the OHM map 1.3 s |
+| From input to published map, median | — | 7.1 s; the OHM map used was 0.7 s older than the image |
+
+Both are far from the 10 Hz of the sensors on this CPU. The G-VOM paper reports 10 Hz on a
+laptop GPU. The live OHM node also only keeps up with about one scan in two at this speed.
+
+**Driven path, 2 s ahead** (265 poses; the share of poses whose footprint the map called ...):
+
+| | traversable | caution / soft | non-traversable |
+|---|---|---|---|
+| G-VOM | 52.1 % | 2.3 % | 45.7 % (hard 35.1 %, negative 10.6 %) |
+| Cone (LiDAR + camera) | 6.4 % | 69.4 % | 24.2 % |
+| OHM geometry only (no camera) | 6.4 % | 69.4 % | 24.2 % |
+
+**Why** (from the saved maps):
+
+- G-VOM's hard obstacles come almost all from its slope limit (17°). In tall grass the lowest
+  return of a 0.4 m cell is sometimes the ground and sometimes the grass top, so neighbouring
+  cells differ by up to about 0.9 m, and the 3 × 3 plane fit gives slopes of 20–60°.
+- G-VOM's negative obstacles cover 80 % of its map area. As in the paper, an unseen cell is a
+  negative obstacle when the nearest seen heights around it (up to 6 m away) differ by more
+  than 0.5 m. On a sloping meadow with tall grass that is true for most unseen cells.
+- The cone map's *caution* also comes from slope, not from grass: in its caution cells the
+  median slope is 12.9° and the median obstacle height 0. The terrain analysis uses a
+  cloth-simulation ground on 0.2 m cells and calls 10–20° *caution* (half of the 20° limit),
+  so the meadow's slope of about 13° is mostly caution. Both methods are therefore driven by
+  slope, but G-VOM's heights are noisier and its limit (17°) is a hard stop.
+- The camera changed 473 of 77 000 cells (0.6 %) and none of the driven-path poses. The live
+  node classified 14 700 voxels; the offline run, which used every image, classified 30 200.
+- Where both maps have a state (3 050 m²), they agree on 21 % of the cells.
+
+These are comparisons between the maps and against the driven path, with G-VOM's default
+thresholds and placeholder vehicle limits; they are not accuracy measurements.

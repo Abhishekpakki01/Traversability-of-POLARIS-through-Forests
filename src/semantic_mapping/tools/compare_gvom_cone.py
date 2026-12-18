@@ -99,15 +99,22 @@ class Grid:
         return [low[0], high[0], low[1], high[1]]
 
 
-def gvom_lookup(gmap, xy):
-    """Common state of a G-VOM map at world positions xy (unobserved outside the map)."""
+def gvom_lookup(gmap, xy, raw=False):
+    """Common state (or with raw=True the G-VOM state) of a G-VOM map at world positions xy
+    (unobserved outside the map)."""
     res, origin = float(gmap['resolution']), gmap['origin']
     i = np.floor((xy-origin[:2])/res).astype(np.int64)
     state = gmap['state']
     ok = ((i >= 0) & (i < state.shape)).all(axis=-1)
     out = np.zeros(xy.shape[:-1], dtype=np.int64)
-    out[ok] = GVOM_TO_COMMON[state[i[ok][:, 0], i[ok][:, 1]]]
+    values = state[i[ok][:, 0], i[ok][:, 1]]
+    out[ok] = values if raw else GVOM_TO_COMMON[values]
     return out
+
+
+def gvom_shares(states):
+    states = np.asarray(states)
+    return {name: float(np.mean(states == i)) if states.size else 0. for i, name in enumerate(GVOM_STATES)}
 
 
 def cone_terrain(npz, settings):
@@ -284,10 +291,11 @@ def main():
     hi = np.ceil(np.max(high, axis=0)/0.2).astype(np.int64)
     grid = Grid(lo, hi-lo, 0.2)
     xy = grid.centres()
-    gvom_composite = np.zeros(grid.shape, dtype=np.int64)       # newest view of each cell
+    gvom_raw = np.zeros(grid.shape, dtype=np.int64)             # newest G-VOM state of each cell
     for _, g in gmaps:
-        s = gvom_lookup(g, xy)
-        gvom_composite[s > 0] = s[s > 0]
+        s = gvom_lookup(g, xy, raw=True)
+        gvom_raw[s > 0] = s[s > 0]
+    gvom_composite = GVOM_TO_COMMON[gvom_raw]
     cone_final = terrain_lookup(final_cone, xy)
     lidar_final = terrain_lookup(final_cone, xy, combined=False)
     both = (gvom_composite > 0) & (cone_final > 0)
@@ -299,6 +307,8 @@ def main():
         grid_cell_m=0.2, gvom_maps=len(gmaps), cone_maps=len(cmaps),
         area_m2=dict(gvom=float((gvom_composite > 0).sum()*cell_area), cone=float((cone_final > 0).sum()*cell_area),
                      both=float(both.sum()*cell_area)),
+        gvom_state_share=gvom_shares(gvom_raw[gvom_raw > 0]),
+        gvom_state_share_where_cone_observed=gvom_shares(gvom_raw[(gvom_raw > 0) & (cone_final > 0)]),
         state_share=dict(gvom=shares(gvom_composite[gvom_composite > 0]),
                          cone=shares(cone_final[cone_final > 0]),
                          ohm_geometry_only=shares(lidar_final[lidar_final > 0])),
@@ -320,11 +330,13 @@ def main():
                    'OHM geometry only': shares(worst_on_path(lambda p: terrain_lookup(final_cone, p, False), path_xy, offsets))})
     look = int(args.lookahead*1e9)
     pg = predictive(stamps, path_xy, offsets, gmaps, look, gvom_lookup)
+    pg_raw = predictive(stamps, path_xy, offsets, gmaps, look, lambda g, p: gvom_lookup(g, p, raw=True))
     pc = predictive(stamps, path_xy, offsets, cmaps, look, terrain_lookup)
     pl = predictive(stamps, path_xy, offsets, cmaps, look, lambda t, p: terrain_lookup(t, p, False))
     scored = (pg >= 0) & (pc >= 0)
     path['predictive'] = {'G-VOM': shares(pg[scored]), 'Cone (LiDAR + camera)': shares(pc[scored]),
                           'OHM geometry only': shares(pl[scored])}
+    path['predictive_gvom_states'] = gvom_shares(pg_raw[scored])
     path['predictive_poses_scored'] = int(scored.sum())
     path['poses'] = int(len(stamps))
     path['lookahead_s'] = args.lookahead
@@ -340,7 +352,7 @@ def main():
     rows.update({f'{k} ({args.lookahead:g} s ahead)': v for k, v in path['predictive'].items()})
     plot_path(rows, args.output/'driven_path.png')
     np.savez_compressed(args.output/'common_grid.npz', origin=grid.origin, cell_m=0.2, gvom=gvom_composite,
-                        cone=cone_final, ohm_geometry=lidar_final, path_xy=path_xy, path_stamps=stamps,
+                        gvom_raw=gvom_raw, cone=cone_final, ohm_geometry=lidar_final, path_xy=path_xy, path_stamps=stamps,
                         predictive_gvom=pg, predictive_cone=pc, predictive_ohm=pl)
     report = dict(run=str(args.run.resolve()), bag=str(args.bag.resolve()), config=str(args.config.resolve()),
                   vehicle_parameters_verified=bool(config.get('vehicle_parameters_verified', False)),

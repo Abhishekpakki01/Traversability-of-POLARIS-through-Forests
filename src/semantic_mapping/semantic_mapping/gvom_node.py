@@ -65,6 +65,9 @@ class GvomNode(Node):
         device = self.declare_parameter('device', 'auto').value
         threads = int(self.declare_parameter('threads', 4).value)
         rate = float(self.declare_parameter('map_rate', 10.).value)
+        # How long a scan waits for its pose in TF (wall-clock seconds). 0.2 s is enough in real
+        # time; slow playback needs longer, because the next recorded pose arrives later.
+        self.tf_timeout = float(self.declare_parameter('tf_timeout', 0.2).value)
         box = list(self.declare_parameter('crop_box', [0.]).value)
         self.publish_voxels = bool(self.declare_parameter('publish_voxels', False).value)
         save_dir = self.declare_parameter('save_dir', '').value
@@ -96,6 +99,7 @@ class GvomNode(Node):
             (self.save_dir/'maps').mkdir(parents=True, exist_ok=True)
             (self.save_dir/'settings.json').write_text(json.dumps(dict(
                 settings=values, device=str(self.mapper.device), threads=threads, map_rate=rate,
+                tf_timeout=self.tf_timeout,
                 crop_box=box, cloud_topic=self.cloud_topic, odom_frame=self.odom_frame), indent=2)+'\n')
             self.timing = open(self.save_dir/'timing.jsonl', 'a')
         self.pending, self.last_stamp, self.counts = False, None, dict(scans=0, no_pose=0, maps=0)
@@ -109,7 +113,7 @@ class GvomNode(Node):
         received = time.perf_counter()
         try:
             tf = self.tf_buffer.lookup_transform(self.odom_frame, cloud.header.frame_id,
-                                                 Time.from_msg(cloud.header.stamp), Duration(seconds=.2))
+                                                 Time.from_msg(cloud.header.stamp), Duration(seconds=self.tf_timeout))
         except TransformException as error:
             self.counts['no_pose'] += 1
             self.get_logger().warn(f'No pose for scan: {error}', throttle_duration_sec=5.)

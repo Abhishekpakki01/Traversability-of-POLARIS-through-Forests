@@ -45,7 +45,9 @@ def nodes(context):
     if value('gvom') == 'true':
         actions.append(Node(package='semantic_mapping', executable='gvom_node.py', name='gvom', output='screen',
             parameters=[str(shared/'config/gvom_tartan.yaml'),
-                        dict(device=value('device'), save_dir=str(save/'gvom') if save else '')]))
+                        dict(device=value('device'), save_dir=str(save/'gvom') if save else '',
+                             # wait for the next recorded pose: 0.1 s of recording at this playback rate
+                             tf_timeout=max(0.2, 0.3/float(value('rate'))))]))
     return actions
 
 
