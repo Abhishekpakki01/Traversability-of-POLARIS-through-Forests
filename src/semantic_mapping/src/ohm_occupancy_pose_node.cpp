@@ -45,9 +45,12 @@ public:
         // A dedicated listener thread lets TF arrive while a scan waits for its pose.
         tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_, this, true);
 
+        // Best effort can lose large scans; reliable needs a reliable publisher (recorded playback).
+        rclcpp::QoS scan_qos = rclcpp::SensorDataQoS();
+        if (this->declare_parameter<bool>("reliable_scans", false)) scan_qos.reliable();
         cloud_sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(
             "/os1_cloud_node/points",
-            rclcpp::SensorDataQoS(),
+            scan_qos,
             std::bind(&OhmOccupancyNode::cloudCallback, this, std::placeholders::_1)
         );
 

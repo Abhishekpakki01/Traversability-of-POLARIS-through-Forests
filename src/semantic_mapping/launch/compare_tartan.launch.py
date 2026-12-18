@@ -18,7 +18,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 VEHICLE_BOX = [-1.8, -1.6, -1.0, 0.4, 1.4, 0.4]   # vehicle frame, metres (self-returns)
@@ -30,11 +30,13 @@ def nodes(context):
     save = value('save_dir')
     save = Path(save).expanduser() if save else None
     sim = {'use_sim_time': True}
+    reliable = value('reliable') == 'true'
     cloud = ('/os1_cloud_node/points', '/velodyne_1/velodyne_points')
     actions = [
         Node(package='semantic_mapping', executable='ohm_occupancy_pose_node', output='screen',
              parameters=[dict(sim, fixed_frame='sensor_init', base_frame='vehicle', resolution=0.2,
-                              max_range=20.0, vehicle_box=VEHICLE_BOX)], remappings=[cloud]),
+                              max_range=20.0, vehicle_box=VEHICLE_BOX,
+                              reliable_scans=reliable)], remappings=[cloud]),
         Node(package='semantic_mapping', executable='tartan_recorded_camera_adapter.py', output='screen',
              parameters=[sim]),
     ]
@@ -45,7 +47,7 @@ def nodes(context):
     if value('gvom') == 'true':
         actions.append(Node(package='semantic_mapping', executable='gvom_node.py', name='gvom', output='screen',
             parameters=[str(shared/'config/gvom_tartan.yaml'),
-                        dict(device=value('device'), save_dir=str(save/'gvom') if save else '',
+                        dict(device=value('device'), reliable_scans=reliable, save_dir=str(save/'gvom') if save else '',
                              # wait for the next recorded pose: 0.1 s of recording at this playback rate
                              tf_timeout=max(0.2, 0.3/float(value('rate'))))]))
     return actions
@@ -60,6 +62,7 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('save_dir', default_value=''),
         DeclareLaunchArgument('device', default_value='auto'),
+        DeclareLaunchArgument('reliable', default_value='true', description='send lost LiDAR scans again'),
         DeclareLaunchArgument('gvom', default_value='true'),
         DeclareLaunchArgument('cone', default_value='true'),
         DeclareLaunchArgument('save_every', default_value='3', description='cone: save the map every N images'),
@@ -69,5 +72,7 @@ def generate_launch_description():
         ExecuteProcess(cmd=['ros2', 'bag', 'play', LaunchConfiguration('bag'),
             '--clock', '--delay', '8', '--rate', LaunchConfiguration('rate'),
             '--read-ahead-queue-size', '100', '--disable-keyboard-controls',
-            '--qos-profile-overrides-path', str(shared/'config/tartan_playback_qos.yaml')], output='screen'),
+            '--qos-profile-overrides-path', PythonExpression([
+                "'", str(shared/'config'), "/tartan_playback_' + ('reliable_' if '", LaunchConfiguration('reliable'),
+                "' == 'true' else '') + 'qos.yaml'"])], output='screen'),
     ])

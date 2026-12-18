@@ -1,0 +1,12 @@
+# Like tartan_playback_qos.yaml, but LiDAR scans are sent again if one is lost on the way.
+# Subscribers must also ask for reliable delivery (parameter reliable_scans).
+/velodyne_1/velodyne_points:
+  reliability: reliable
+  durability: volatile
+  history: keep_last
+  depth: 20
+/tf_static:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 10

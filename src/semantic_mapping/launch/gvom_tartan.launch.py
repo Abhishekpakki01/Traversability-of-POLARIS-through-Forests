@@ -11,8 +11,9 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -24,16 +25,20 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('save_dir', default_value=''),
         DeclareLaunchArgument('device', default_value='auto'),
+        DeclareLaunchArgument('reliable', default_value='true', description='send lost LiDAR scans again'),
         Node(package='tf2_ros', executable='static_transform_publisher',
              arguments=['--frame-id', 'vehicle', '--child-frame-id', 'velodyne_1'],
              parameters=[{'use_sim_time': True}]),
         Node(package='semantic_mapping', executable='gvom_node.py', name='gvom', output='screen',
              parameters=[str(shared/'config/gvom_tartan.yaml'),
-                         {'save_dir': LaunchConfiguration('save_dir'), 'device': LaunchConfiguration('device')}]),
+                         {'save_dir': LaunchConfiguration('save_dir'), 'device': LaunchConfiguration('device'),
+                          'reliable_scans': ParameterValue(LaunchConfiguration('reliable'), value_type=bool)}]),
         Node(package='rviz2', executable='rviz2', parameters=[{'use_sim_time': True}],
              arguments=['-d', str(shared/'config/gvom.rviz')], condition=IfCondition(LaunchConfiguration('rviz'))),
         ExecuteProcess(cmd=['ros2', 'bag', 'play', LaunchConfiguration('bag'),
             '--clock', '--delay', '6', '--rate', LaunchConfiguration('rate'),
             '--read-ahead-queue-size', '100', '--disable-keyboard-controls',
-            '--qos-profile-overrides-path', str(shared/'config/tartan_playback_qos.yaml')], output='screen'),
+            '--qos-profile-overrides-path', PythonExpression([
+                "'", str(shared/'config'), "/tartan_playback_' + ('reliable_' if '", LaunchConfiguration('reliable'),
+                "' == 'true' else '') + 'qos.yaml'"])], output='screen'),
     ])

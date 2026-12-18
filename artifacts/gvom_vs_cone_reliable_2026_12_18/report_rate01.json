@@ -1,0 +1,222 @@
+{
+  "run": "/home/thesis/thesis_runs/compare_reliable_2026_12_18/rate01",
+  "bag": "/home/thesis/thesis_data/tartan_drive_2_sample/down_meadows_moving_ros2",
+  "config": "/home/thesis/Traversability-of-POLARIS-through-Forests/src/semantic_mapping/config/traversability_v2.yaml",
+  "vehicle_parameters_verified": false,
+  "state_mapping": {
+    "gvom": "traversable->traversable, soft->caution, hard/negative->non_traversable",
+    "terrain": "unknown (no ground reference)->unobserved"
+  },
+  "speed": {
+    "playback_rate": 0.1,
+    "recording_seconds": 31.962641955,
+    "wall_seconds_estimate": 319.62641955,
+    "gvom": {
+      "device": "cuda",
+      "bag_scans": 320,
+      "scans_processed": 312,
+      "scans_without_pose": 2,
+      "scan_fraction": 0.975,
+      "maps": 305,
+      "scan_ms": {
+        "n": 312,
+        "median": 42.95930599982967,
+        "p95": 84.42758224964564,
+        "mean": 49.957777631427746,
+        "max": 204.6502329994837
+      },
+      "map_ms": {
+        "n": 305,
+        "median": 30.578375999539276,
+        "p95": 53.88964340090752,
+        "mean": 34.7493652426163,
+        "max": 168.64060499938205
+      }
+    },
+    "cone": {
+      "device": "cuda",
+      "bag_images": 320,
+      "images_processed": 294,
+      "image_fraction": 0.91875,
+      "counts": {
+        "images": 301,
+        "processed": 294,
+        "skipped_older": 5,
+        "expired": 2,
+        "overflow": 0,
+        "maps_received": 310,
+        "rejected_maps": 0
+      },
+      "ohm_maps_received": 310,
+      "inference_ms": {
+        "n": 294,
+        "median": 49.595854499784764,
+        "p95": 77.88500625019877,
+        "mean": 53.72233069385624,
+        "max": 284.05787499832513
+      },
+      "map_read_ms": {
+        "n": 294,
+        "median": 221.5605424989917,
+        "p95": 501.8652222505807,
+        "mean": 246.64827224498777,
+        "max": 913.9083660011238
+      },
+      "cone_ms": {
+        "n": 294,
+        "median": 43.7820000006468,
+        "p95": 107.3034619991631,
+        "mean": 51.26372057825424,
+        "max": 250.13393000153883
+      },
+      "fuse_ms": {
+        "n": 294,
+        "median": 47.49709400039137,
+        "p95": 91.66544805038937,
+        "mean": 51.428284483107106,
+        "max": 205.2062089987885
+      },
+      "per_image_ms": {
+        "n": 294,
+        "median": 374.5932294996237,
+        "p95": 728.2957789995634,
+        "mean": 406.6610028300979,
+        "max": 1166.5402930011624
+      },
+      "latency_ms": {
+        "n": 294,
+        "median": 587.1543929997642,
+        "p95": 888.2950511496346,
+        "mean": 608.3960063707513,
+        "max": 2795.373754999673
+      },
+      "map_age_ms": {
+        "n": 294,
+        "median": 83.15299999999999,
+        "p95": 120.04479999999998,
+        "mean": 76.8143469387755,
+        "max": 371.106
+      }
+    }
+  },
+  "maps": {
+    "grid_cell_m": 0.2,
+    "gvom_maps": 305,
+    "cone_maps": 98,
+    "area_m2": {
+      "gvom": 17723.200000000004,
+      "cone": 3370.7200000000007,
+      "both": 3370.7200000000007
+    },
+    "gvom_state_share": {
+      "unobserved": 0.0,
+      "traversable": 0.08275706418705425,
+      "soft_obstacle": 0.0010472149498961813,
+      "hard_obstacle": 0.09390629231741446,
+      "negative_obstacle": 0.8222894285456351
+    },
+    "gvom_state_share_where_cone_observed": {
+      "unobserved": 0.0,
+      "traversable": 0.15258461100299045,
+      "soft_obstacle": 0.0050671666587554,
+      "hard_obstacle": 0.1009279916457018,
+      "negative_obstacle": 0.7414202306925524
+    },
+    "state_share": {
+      "gvom": {
+        "unobserved": 0.0,
+        "traversable": 0.08275706418705425,
+        "caution": 0.0010472149498961813,
+        "non_traversable": 0.9161957208630496
+      },
+      "cone": {
+        "unobserved": 0.0,
+        "traversable": 0.1617933260549675,
+        "caution": 0.6044643280960744,
+        "non_traversable": 0.2337423458489581
+      },
+      "ohm_geometry_only": {
+        "unobserved": 0.0,
+        "traversable": 0.1638106991977975,
+        "caution": 0.5947216025062895,
+        "non_traversable": 0.24146769829591305
+      }
+    },
+    "both_observed": {
+      "cells": 84268,
+      "agreement": 0.22879384819860446,
+      "rows_gvom_columns_cone": {
+        "traversable": {
+          "traversable": 2688,
+          "caution": 7376,
+          "non_traversable": 2794
+        },
+        "caution": {
+          "traversable": 0,
+          "caution": 58,
+          "non_traversable": 369
+        },
+        "non_traversable": {
+          "traversable": 10946,
+          "caution": 43503,
+          "non_traversable": 16534
+        }
+      }
+    },
+    "camera_labelled_voxels_final": 28730
+  },
+  "driven_path": {
+    "hindsight": {
+      "G-VOM (newest view)": {
+        "unobserved": 0.0,
+        "traversable": 0.39285714285714285,
+        "caution": 0.0,
+        "non_traversable": 0.6071428571428571
+      },
+      "Cone (LiDAR + camera)": {
+        "unobserved": 0.03896103896103896,
+        "traversable": 0.07792207792207792,
+        "caution": 0.7662337662337663,
+        "non_traversable": 0.11688311688311688
+      },
+      "OHM geometry only": {
+        "unobserved": 0.03896103896103896,
+        "traversable": 0.1266233766233766,
+        "caution": 0.7142857142857143,
+        "non_traversable": 0.12012987012987013
+      }
+    },
+    "predictive": {
+      "G-VOM": {
+        "unobserved": 0.0,
+        "traversable": 0.5316901408450704,
+        "caution": 0.028169014084507043,
+        "non_traversable": 0.44014084507042256
+      },
+      "Cone (LiDAR + camera)": {
+        "unobserved": 0.0,
+        "traversable": 0.05985915492957746,
+        "caution": 0.7253521126760564,
+        "non_traversable": 0.2147887323943662
+      },
+      "OHM geometry only": {
+        "unobserved": 0.0,
+        "traversable": 0.05985915492957746,
+        "caution": 0.7183098591549296,
+        "non_traversable": 0.22183098591549297
+      }
+    },
+    "predictive_gvom_states": {
+      "unobserved": 0.0,
+      "traversable": 0.5316901408450704,
+      "soft_obstacle": 0.028169014084507043,
+      "hard_obstacle": 0.2535211267605634,
+      "negative_obstacle": 0.18661971830985916
+    },
+    "predictive_poses_scored": 284,
+    "poses": 308,
+    "lookahead_s": 2.0,
+    "footprint_radius_m": 0.6
+  },
+  "note": "Comparison between maps and with the driven path (false alarms), not accuracy."
+}

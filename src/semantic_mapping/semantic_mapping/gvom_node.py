@@ -85,7 +85,11 @@ class GvomNode(Node):
         # TF has its own thread, so poses keep arriving while a scan waits or is processed. Scans and
         # map updates share the main thread and never overlap.
         self.tf = TfThread(self.tf_buffer, 'gvom_tf')
-        qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT, history=HistoryPolicy.KEEP_LAST)
+        # Best effort works with every sensor driver but can lose large scans on the way. Reliable
+        # delivery needs a reliable publisher, e.g. the recorded playback.
+        reliable = bool(self.declare_parameter('reliable_scans', False).value)
+        qos = QoSProfile(depth=1, history=HistoryPolicy.KEEP_LAST,
+                         reliability=ReliabilityPolicy.RELIABLE if reliable else ReliabilityPolicy.BEST_EFFORT)
         self.create_subscription(PointCloud2, self.cloud_topic, self.on_cloud, qos)
         names = ('traversability', 'hard_obstacles', 'soft_obstacles', 'negative_obstacles',
                  'ground_certainty', 'slope', 'roughness')
@@ -99,7 +103,7 @@ class GvomNode(Node):
             (self.save_dir/'maps').mkdir(parents=True, exist_ok=True)
             (self.save_dir/'settings.json').write_text(json.dumps(dict(
                 settings=values, device=str(self.mapper.device), threads=threads, map_rate=rate,
-                tf_timeout=self.tf_timeout,
+                tf_timeout=self.tf_timeout, reliable_scans=reliable,
                 crop_box=box, cloud_topic=self.cloud_topic, odom_frame=self.odom_frame), indent=2)+'\n')
             self.timing = open(self.save_dir/'timing.jsonl', 'a')
         self.pending, self.last_stamp, self.counts = False, None, dict(scans=0, no_pose=0, maps=0)

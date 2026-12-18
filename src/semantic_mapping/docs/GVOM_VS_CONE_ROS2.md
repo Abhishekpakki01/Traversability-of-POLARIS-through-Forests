@@ -82,7 +82,8 @@ hard or negative obstacle → non-traversable.
 ## Results (18 Dec 2026, after the threading fix)
 
 Computer: Dell laptop, NVIDIA Quadro T2000 (4 GB), PyTorch 2.11 (CUDA 12.8), ROS 2 Jazzy. Files:
-`artifacts/gvom_vs_cone_threadfix_2026_12_18/`. These results replace the first ones
+`artifacts/gvom_vs_cone_threadfix_2026_12_18/` (G-VOM and cone alone) and
+`artifacts/gvom_vs_cone_reliable_2026_12_18/` (reliable scan delivery, both together). These results replace the first ones
 (`artifacts/gvom_vs_cone_2026_12_18/`), which were made with a threading problem in both nodes.
 
 ### The threading problem and the fix
@@ -113,7 +114,9 @@ All 783 G-VOM maps (3 GPU and 3 CPU runs) and all 288 cone maps (3 GPU, 1 CPU) w
 
 `process_ms` is the G-VOM calculation; `total_ms` adds waiting for the pose and reading the message.
 
-### Why the GPU still misses some scans
+### Why the GPU still missed some scans
+
+This analysis is of the runs above, with best-effort scan delivery.
 
 A scan plus a map calculation takes about 61 ms, less than the 100 ms between scans, but 31-57
 scans were still missed and 3-4 had no pose. The measured reasons, largest first:
@@ -133,58 +136,71 @@ scans were still missed and 3-4 had no pose. The measured reasons, largest first
 
 On the CPU the reason is simply the calculation: about 370 ms per scan and map.
 
+### Reliable scan delivery
+
+The launch files now send the recorded scans as *reliable* (`reliable:=true`, the default), and the
+G-VOM and OHM nodes ask for it (parameter `reliable_scans`, off by default because many sensor
+drivers only offer best effort). `reliable:=false` gives the earlier behaviour. G-VOM alone, GPU,
+normal speed, median / 95th percentile in ms:
+
+| Run | Scans of 320 | Maps | process_ms | total_ms | Map calculation | Map with publishing and saving |
+|---|---|---|---|---|---|---|
+| 1 | 304 | 200 | 37.5 / 45.2 | 40.8 / 117.4 | 22.9 / 26.3 | 51.4 / 58.6 |
+| 2 | 304 | 190 | 38.0 / 48.3 | 41.6 / 113.6 | 22.7 / 26.1 | 51.6 / 58.0 |
+| 3 | 306 | 211 | 37.5 / 48.8 | 41.1 / 118.3 | 22.8 / 26.1 | 51.1 / 58.2 |
+
+All 601 maps of these runs are identical to direct calls.
+
 ### Speed: both methods together on the GPU
 
-`compare_tartan.launch.py`, with G-VOM, the OHM mapper, the camera model and the cone method at once.
+`compare_tartan.launch.py` with reliable scans: G-VOM, the OHM mapper, the camera model and the cone
+method at once.
 
 | | Normal speed (3 runs) | 0.1x speed (1 run) |
 |---|---|---|
-| G-VOM scans of 320 | 239, 260, 240 | 259 |
-| G-VOM per scan / per map calculation and publishing, median | 37 ms / 30-31 ms | 44 ms / 31 ms |
-| Cone images of 320 | 82, 82, 81 | 295 |
-| Cone per image, median (95th percentile) | 278-291 ms (687-723 ms) | 374 ms (707 ms) |
-| - camera model | 44-46 ms | 55 ms |
-| - reading the OHM map message | 150-154 ms | 219 ms |
-| Cone, from image to published map, median | 432-441 ms | 591 ms |
+| G-VOM scans of 320 | 296, 295, 293 | 312 |
+| G-VOM per scan / per map calculation and publishing, median | 37-38 ms / 30-31 ms | 43 ms / 31 ms |
+| OHM maps received by the cone node | 296, 299, 297 | 310 |
+| Cone images of 320 | 76, 79, 78 | 294 |
+| Cone per image, median (95th percentile) | 294-298 ms (674-727 ms) | 375 ms (728 ms) |
+| - camera model | 46-49 ms | 50 ms |
+| - reading the OHM map message | 165-171 ms | 222 ms |
+| Cone, from image to published map, median | 461-475 ms | 587 ms |
 
-The cone method runs at about 2.5 images per second. Its largest cost is not the camera model but
-converting the OHM map message into Python objects. Even at 0.1x speed G-VOM received only
-259 scans, which again points to delivery and not to calculation time.
-
-The cone node alone (3 GPU runs, every map saved) handled 79-80 images with a 43-44 ms model time;
-on the CPU it handled 49 with a 280 ms model time.
+The cone method runs at about 2.4 images per second. Its largest cost is not the camera model but
+converting the OHM map message into Python objects.
 
 ### Maps and driven path
 
-From the 0.1x run, which used the most images. The normal-speed range is in brackets.
+From the 0.1x run, which used the most scans and images. The normal-speed range is in brackets.
 
 Driven path, 2 s ahead (284 poses; share of poses whose footprint the map called ...):
 
 | | traversable | caution / soft | non-traversable |
 |---|---|---|---|
-| G-VOM | 53.9 % (50.4-51.8) | 2.5 % (3.2-3.6) | 43.7 % (44.5-46.4) |
-| Cone (LiDAR + camera) | 8.1 % (2.9-4.3) | 72.9 % (71.9-77.0) | 19.0 % (19.3-23.0) |
-| OHM geometry only (no camera) | 8.1 % (2.9-4.3) | 72.9 % (71.9-76.6) | 19.0 % (19.7-23.0) |
+| G-VOM | 53.2 % (51.3-52.5) | 2.8 % (3.2-3.3) | 44.0 % (44.2-45.5) |
+| Cone (LiDAR + camera) | 6.0 % (3.2-5.0) | 72.5 % (75.2-75.6) | 21.5 % (19.6-21.3) |
+| OHM geometry only (no camera) | 6.0 % (3.2-5.0) | 71.8 % (75.2-75.6) | 22.2 % (19.6-21.3) |
 
-G-VOM's non-traversable share is 29.2 % hard and 14.4 % negative obstacles.
+G-VOM's non-traversable share is 25.4 % hard and 18.7 % negative obstacles.
 
-**Why** (recomputed from the new maps):
+**Why** (recomputed from these maps):
 
 - **G-VOM hard obstacles** come almost all from the slope limit: 99.8 % of the hard cells have
-  a slope of at least 0.3 rad (17 degrees), and only 0.8 % are dense voxels.
+  a slope of at least 0.3 rad (17 degrees), and only 0.9 % are dense voxels.
 - **G-VOM negative obstacles** cover 82 % of its map area: unseen cells where the nearest seen heights
   around them differ by more than 0.5 m, which is common on a sloping meadow.
-- **Cone caution** also comes from slope: in its caution cells the median slope is 12.9 degrees and the
+- **Cone caution** also comes from slope: in its caution cells the median slope is 12.8 degrees and the
   median obstacle height is 0. The terrain analysis calls 10-20 degrees *caution*.
-- **The camera** changed 896 of 81,781 cells (1.1 %): 717 from non-traversable to caution, 176 from
-  traversable to caution and 3 from caution to non-traversable. Looking 2 s ahead it changed none of the 284
-  poses (one of 274 in one normal-speed run). On the final map it moved about 5 % of the poses
-  from traversable to caution. 29,575 voxels had a camera class, close to the offline run
-  (30,200), against 12,200-13,700 at normal speed.
-- Where both maps have a state (3,270 m2) they agree on 22 % of the cells.
+- **The camera** changed 823 of 84,268 cells (1.0 %): 652 from non-traversable to caution, 170 from
+  traversable to caution and 1 from caution to non-traversable. Looking 2 s ahead it changed 2 of the 284
+  poses, and none in the normal-speed runs. On the final map it moved about 5 % of the poses from
+  traversable to caution. 28,730 voxels had a camera class (offline run: 30,200), against
+  12,100-12,400 at normal speed.
+- Where both maps have a state (3,371 m2) they agree on 23 % of the cells.
 
-The map and path results are close to the first ones, so the threading problem mainly
-affected speed and the number of camera observations.
+The results are close to those with best-effort delivery and to the first ones, so missing scans
+had little effect on the maps and path results.
 
 These are comparisons between the maps and against the driven path, with G-VOM's default
 thresholds and placeholder vehicle limits; they are not accuracy measurements.

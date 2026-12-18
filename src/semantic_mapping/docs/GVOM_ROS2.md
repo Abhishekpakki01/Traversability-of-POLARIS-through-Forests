@@ -75,8 +75,8 @@ PYTHONPATH=$PWD /usr/bin/python3 -m pytest -q test/test_gvom.py
   back to the CPU automatically (`device: auto`).
 - Speed: the first numbers were wrong because of a threading problem in the node, now fixed. On the
   new laptop (Quadro T2000) a scan takes about 38 ms and a map calculation 23 ms on the GPU (about
-  215 ms and 155 ms on its CPU), and the node handles 260-285 of 320 scans at normal speed (75-82 on
-  the CPU). Details: `GVOM_VS_CONE_ROS2.md`. The paper reports 9-12 Hz on an RTX 4000 laptop GPU.
+  215 ms and 155 ms on its CPU), and the node handles 304-306 of 320 scans at normal speed with reliable
+  delivery (75-82 on the CPU). Details: `GVOM_VS_CONE_ROS2.md`. The paper reports 9-12 Hz on an RTX 4000 laptop GPU.
 - On the meadow, most hard obstacles come from the slope limit (8,478 of 8,486 hard cells
   in one map), not from dense voxels. Heights are the lowest return in each 0.4 m cell, and the
   32-beam LiDAR leaves gaps between rings, so 3 × 3 slope fits are noisy at range.

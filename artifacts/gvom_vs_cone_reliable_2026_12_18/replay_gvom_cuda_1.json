@@ -1,0 +1,11 @@
+{
+  "run": "/home/thesis/thesis_runs/gvom_reliable_2026_12_18/cuda_1",
+  "node_device": "cuda",
+  "direct_device": "cuda",
+  "scans": 304,
+  "maps": 200,
+  "identical_maps": 200,
+  "cells": 13107200,
+  "cells_with_different_state": 0,
+  "largest_difference": {}
+}
